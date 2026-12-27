@@ -2017,6 +2017,11 @@ body:has(#eoBar2) .to-top{display:none}
 .px-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
 .px-line:first-of-type{border-top:0}
 .px-line .grow{flex:1;min-width:0}
+@media(max-width:640px){
+  .px-rc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px}
+  .px-rc>.badge,.px-rc>.btn{grid-row:1/3}.px-rc>.grow{grid-area:1/2}.px-rc>.small{grid-area:2/2}.px-rc>.btn{grid-column:3}
+  .px-rh{flex-wrap:wrap}.px-rh h3{flex:1;white-space:nowrap}.px-rh .hint{order:3;width:100%;margin:0}
+}
 .px-legs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px}
 .px-legs .btn{justify-content:flex-start}
 .px-legs small{margin-left:auto;color:var(--muted);font-weight:400}
@@ -2749,7 +2754,7 @@ button,a,label,select,input,.dropzone{touch-action:manipulation}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเปลี่ยนเป็นเวอร์ชันใหม่เองเมื่อว่าง (Upd) · แก้เลขนี้พร้อมเพิ่มรายการใน RELEASES เมื่อมีของใหม่ให้ผู้ใช้เห็น
-const STATIC_VERSION = '4.5.1';
+const STATIC_VERSION = '4.5.2';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 4;
@@ -3541,6 +3546,8 @@ const Upd = {
 
 /** สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน: [ไอคอน, หัวข้อ, รายละเอียด, หน้าที่เปิดไป, 1 = เห็นเฉพาะผู้ดูแล] */
 const RELEASES = [
+  ['4.5.2', [
+    ['trash', 'ลบผลที่ฝึกล่าสุดได้', 'ลบทีละข้อหรือลบทุกข้อที่แสดงอยู่ กดเลิกทำได้ ข้อที่ลบหายจากทุกเครื่อง และไม่ถูกนับในเรื่องที่อ่อนอีก', 'practice']]],
   ['4.5.1', [
     ['exam', 'สุ่มข้อสอบแบบตรงข้อ', 'จำลองสอบข้อ 1–10 โดยแต่ละข้อสุ่มจากข้อสอบเก่าที่ตรงข้อนั้น สมัยใดก็ได้ เลขข้อเป็น 1–10 เสมอ', 'practice'],
     ['edit', 'โจทย์อ่านง่ายขึ้น', 'แยกข้อย่อย (ก) (ข) กับคำถามท้ายโจทย์ออกจากข้อเท็จจริง ชื่อคนและจำนวนเงินไม่ถูกตัดคนละบรรทัด', 'practice']]],
@@ -6125,7 +6132,7 @@ const obj = k => { const v = StudySync.over.has(k) && MEM[k] ? clone(MEM[k]()) :
 const newer = (a, b, k) => (Number(a && a[k]) || 0) >= (Number(b && b[k]) || 0) ? a : b;
 /**
  * keys = ที่เก็บใน localStorage · out() = { ก้อน: { รายการ: ค่า } } · put(ก้อน, รายการ) = เขียนกลับลงเครื่อง
- * del = หายจากเครื่องแปลว่าผู้ใช้ลบ · ts = เวลาของค่าเมื่อยังไม่เคยซิงค์ · merge = รวมเมื่อแก้ชนกัน
+ * del = หายจากเครื่องแปลว่าผู้ใช้ลบ · dead() = { รายการที่ผู้ใช้กดลบ: เวลา } ใช้แทน del เมื่อเครื่องเก็บไม่ครบทุกรายการ · ts = เวลาของค่าเมื่อยังไม่เคยซิงค์ · merge = รวมเมื่อแก้ชนกัน
  */
 const STUDY_KINDS = {
   card: {
@@ -6191,9 +6198,17 @@ const STUDY_KINDS = {
     keys: ['nati.practice'], ts: v => v.at, merge: (a, b) => a.a || !b.a ? a : b,
     // เครื่องตัดคำตอบเต็มของข้อเก่าออกเพื่อประหยัดที่ ไม่นับเป็นการแก้ไข
     same: (sh, v) => sh.a && !v.a && J(Object.assign({}, sh, { a: 0 })) === J(Object.assign({}, v, { a: 0 })) || (sh.a && !v.a && sh.score === v.score && sh.at === v.at),
-    out() { const o = {}, l = obj('nati.practice'); (Array.isArray(l) ? l : []).forEach(h => { const m = 'px:' + dayKey(new Date(h.at)).slice(0, 7); (o[m] = o[m] || {})[h.at + '.' + (h.id || h.qid || '')] = h; }); return o; },
-    put() { this.all = true; },
-    done() { if (!this.all) return; this.all = false; const m = new Map(Practice.hist.map(h => [h.at + '.' + (h.id || h.qid || ''), h])); StudySync.each('px', (id, it) => Object.keys(it).forEach(k => { if (it[k].v) m.set(k, Object.assign({}, it[k].v)); })); Practice.setHist([...m.values()].sort((a, b) => a.at - b.at)); }
+    out() { const o = {}, l = obj('nati.practice'); (Array.isArray(l) ? l : []).forEach(h => { const m = 'px:' + dayKey(new Date(h.at)).slice(0, 7); (o[m] = o[m] || {})[Practice.hid(h)] = h; }); return o; },
+    dead: () => Practice.dead(),
+    put(id, it) { // ถูกลบจากเครื่องอื่น = ลบตาม · มีการแก้หลังเวลาที่ลบในเครื่องนี้ (เลิกทำจากเครื่องอื่น) = เอากลับ
+      this.all = true; const d = Practice.dead(), back = Object.keys(it).filter(k => it[k].v && it[k].u > d[k]); if (back.length) Practice.undead(back);
+      Object.keys(it).forEach(k => { if (it[k].x) (this.gone = this.gone || new Set()).add(k); });
+    },
+    done() {
+      if (!this.all) return; const d = Practice.dead(), gone = this.gone || new Set(), m = new Map(Practice.hist.map(h => [Practice.hid(h), h])); this.all = false; this.gone = null;
+      StudySync.each('px', (id, it) => Object.keys(it).forEach(k => { if (!it[k].v) return; if (d[k]) delete StudySync.raw.px; else m.set(k, Object.assign({}, it[k].v)); })); // ลบไว้แต่เซิร์ฟเวอร์ยังมี: ให้เทียบรอบหน้าแล้วส่งการลบขึ้นไป
+      gone.forEach(k => m.delete(k)); Practice.setHist([...m.values()].sort((a, b) => a.at - b.at));
+    }
   },
   prefs: {
     keys: ['nati.exam', 'nati.crimMap'], // เป้าหมายรายวันอยู่ใน nati.study
@@ -6434,7 +6449,7 @@ const StudySync = {
       const K = STUDY_KINDS[name], raw = K.keys.concat(name === 'prefs' ? ['nati.study'] : []).map(k => LS.raw(k));
       if (this.raw[name] && !K.keys.some(k => this.over.has(k)) && raw.every((r, i) => r === this.raw[name][i]) && name !== 'note') return;
       this.raw[name] = raw;
-      const out = K.out(), gone = K.del && !K.keys.some(k => this.lost.has(k) || this.over.has(k)) && raw.some(r => r != null);
+      const out = K.out(), gone = K.del && !K.keys.some(k => this.lost.has(k) || this.over.has(k)) && raw.some(r => r != null), dead = K.dead ? K.dead() : null;
       Object.keys(out).forEach(id => {
         const D = this.sh.docs[id] || (this.sh.docs[id] = { rev: 0, it: {} });
         Object.keys(out[id]).forEach(k => {
@@ -6444,9 +6459,9 @@ const StudySync = {
           dirty.add(id);
         });
       });
-      if (gone) Object.keys(this.sh.docs).forEach(id => {
+      if (gone || dead) Object.keys(this.sh.docs).forEach(id => {
         if (id.split(':')[0] !== name) return; const D = this.sh.docs[id], o = out[id] || {};
-        Object.keys(D.it).forEach(k => { const l = D.it[k]; if (l.x || k in o) return; D.it[k] = { u: Math.max(now, l.u + 1), x: 1, d: 1, bu: l.d ? l.bu : l.u }; dirty.add(id); });
+        Object.keys(D.it).forEach(k => { const l = D.it[k]; if (l.x || k in o || !(gone || dead[k])) return; D.it[k] = { u: Math.max(now, l.u + 1), x: 1, d: 1, bu: l.d ? l.bu : l.u }; dirty.add(id); });
       });
     });
     return dirty;
@@ -6595,7 +6610,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { Not
  * ย้ายข้อมูลการเรียนระหว่างเครื่อง (ดาว อ่านแล้ว การ์ด โน้ต ไฮไลต์ สถิติ ผังข้อสอบ)
  * ===================================================================== */
 const STUDY_KEYS = ['nati.vw', 'nati.vwpos', 'nati.vwtime', 'nati.vwdone', 'nati.marks', 'nati.cards', 'nati.notes', 'nati.hl', 'nati.study', 'nati.blueprint', 'nati.exam', 'nati.timer', 'nati.gn', 'nati.readerSize', 'nati.ttsRate', 'nati.practice', 'nati.px', 'nati.crimMap', 'nati.seen'];
-const KEEP_KEYS = ['nati.ask', 'nati.dev', 'nati.studyo', 'nati.vwtimeo', 'nati.studyat', 'nati.sdraft', 'nati.dgrun', 'nati.xp']; // ไม่ลบตอนล้างแคช
+const KEEP_KEYS = ['nati.ask', 'nati.dev', 'nati.studyo', 'nati.vwtimeo', 'nati.studyat', 'nati.sdraft', 'nati.dgrun', 'nati.xp', 'nati.pxdel']; // ไม่ลบตอนล้างแคช
 async function exportStudyData() {
   const data = {}; STUDY_KEYS.forEach(k => { const v = LS.get(k, null); if (v != null) data[k] = v; });
   let ink = {}; try { (await FileDB.entries('ink')).forEach(([k, v]) => { if (v && (Object.keys(v.pages || {}).length || (v.bm || []).length)) ink[k] = v; }); } catch (e) { ink = {}; }
@@ -6608,7 +6623,7 @@ async function mergeStudyData(data, ink) {
     if (!STUDY_KEYS.includes(k)) return;
     const cur = LS.get(k, null), inc = data[k];
     if (k === 'nati.study' && cur && inc && inc.days) { cur.days = cur.days || {}; Object.keys(inc.days).forEach(d => { const a = cur.days[d], b = inc.days[d]; if (!a || (b.sec || 0) > (a.sec || 0)) cur.days[d] = b; }); if (inc.goal) cur.goal = inc.goal; LS.set(k, cur); }
-    else if (k === 'nati.practice' && Array.isArray(cur) && Array.isArray(inc)) { const has = new Set(cur.map(h => h.at)); LS.set(k, cur.concat(inc.filter(h => !has.has(h.at))).sort((a, b) => a.at - b.at).slice(-400)); }
+    else if (k === 'nati.practice' && Array.isArray(cur) && Array.isArray(inc)) { const has = new Set(cur.map(h => h.at)); Practice.undead(inc.map(Practice.hid)); LS.set(k, cur.concat(inc.filter(h => !has.has(h.at))).sort((a, b) => a.at - b.at).slice(-400)); }
     else if (k === 'nati.px' && cur) return; // ชุดที่กำลังทำอยู่ในเครื่องนี้มาก่อน
     else if (k === 'nati.vwtime' && cur && inc) { Object.keys(inc).forEach(x => { cur[x] = Math.max(cur[x] || 0, inc[x] || 0); }); LS.set(k, cur); }
     else if (k === 'nati.hl' && cur && inc) { Object.keys(inc).forEach(x => { const has = new Set((cur[x] || []).map(h => h.t + h.at)); cur[x] = (cur[x] || []).concat((inc[x] || []).filter(h => !has.has(h.t + h.at))); }); LS.set(k, cur); }
@@ -9465,7 +9480,7 @@ const Practice = {
       const h = { ...Weak.note(x, st.ans[i], r), id: x.id, sid: x.subjectId, at: st.end + i, score: Grade.sum(g), sec: st.spent[i], q: clip(stripMd(x.q), 140), a: st.ans[i].slice(0, 4000), mode: st.mode, pt: g.slice() };
       if (st.items.length > 1) Object.assign(h, { set: st.end, nq: st.items.length, no: x.no || i + 1, ti: st.title });
       if (r && !st.man[i]) { h.by = r.by; h.cu = r.cuts.slice(0, 5).map(c => [c.p, c.n, clip(c.t, 130), clip(c.f, 90)]); }
-      this.setHist(this.hist.filter(z => !(z.at === h.at && z.id === h.id)).concat(h).sort((a, b) => a.at - b.at));
+      this.undead([this.hid(h)]); this.setHist(this.hist.filter(z => !(z.at === h.at && z.id === h.id)).concat(h).sort((a, b) => a.at - b.at));
     }
     if (st.stage === 'grade' && st.scores.every(Grade.full)) st.stage = 'done'; if (this.st === st) this.saveSt();
   },
@@ -9503,6 +9518,17 @@ const Practice = {
     const m = new Map(); this.hist.forEach(h => { if (h.set) { if (!m.has(h.set)) m.set(h.set, []); m.get(h.set).push(h); } });
     m.forEach((l, id) => { if (l.some(h => h.no > EXAM_QUESTIONS)) m.set(id, l.map(h => Object.assign({}, h, { no: h.at - id + 1 }))); }); // ก่อน 4.5.1 บันทึกเลขข้อจากไฟล์รวม
     return [...m].map(([id, l]) => ({ id, l: l.sort((a, b) => a.no - b.no), nq: l[0].nq || l.length, ti: l[0].ti || 'ฝึกทั้งชุด', sum: l.reduce((n, h) => n + h.score, 0) })).sort((a, b) => b.id - a.id);
+  },
+  /* ---- ลบผลที่ฝึก: จำรายการที่ลบไว้ ให้การซิงค์ลบจากทุกเครื่อง ---- */
+  hid: h => h.at + '.' + (h.id || h.qid || ''),
+  dead: () => LS.get('nati.pxdel', null) || {},
+  undead(ks) { const d = this.dead(), l = ks.filter(k => d[k]); if (!l.length) return; l.forEach(k => { delete d[k]; }); LS.set('nati.pxdel', d); },
+  remove(ks) {
+    const s = new Set(ks), out = this.hist.filter(h => s.has(this.hid(h))); if (!out.length) return;
+    const d = this.dead(), now = Date.now(), show = () => { if (S.route.name !== 'practice' || S.route.a || this.st) return; const y = scrollY; render(); window.scrollTo(0, y); };
+    out.forEach(h => { d[this.hid(h)] = now; }); LS.set('nati.pxdel', Object.fromEntries(Object.entries(d).sort((a, b) => b[1] - a[1]).slice(0, 400)));
+    this.setHist(this.hist.filter(h => !s.has(this.hid(h)))); show();
+    toast(`ลบผลฝึก ${out.length} ข้อแล้ว${out.some(h => h.set) ? ' คะแนนรวมของชุดนั้นลดลงด้วย' : ''}`, '', { t: 'เลิกทำ', f: () => { this.undead([...s]); this.setHist(this.hist.filter(h => !s.has(this.hid(h))).concat(out).sort((a, b) => a.at - b.at)); show(); } });
   },
   setHist(l) {
     Weak.memo = null;
@@ -9717,7 +9743,7 @@ VIEWS.practice = () => {
     (P.loaded && P.pool.length ? Exam.card() : '') + Weak.card(5, P.scope, 'เรื่องที่อ่อน') +
     `<div class="card mt"><h3>โครงเขียนตอบที่ใช้ได้ทุกข้อ</h3><ol class="px-how"><li><b>หลักกฎหมาย</b> ยกเฉพาะมาตราที่ใช้ตัดสินข้อนี้ เขียนให้ครบองค์ประกอบ จำเลขมาตราไม่ได้ให้เขียนหลักโดยไม่ใส่เลข ดีกว่าใส่เลขผิด</li><li><b>วินิจฉัย</b> แยกทีละประเด็น หยิบข้อเท็จจริงในโจทย์มาจับกับองค์ประกอบทีละข้อ แล้วบอกผลของประเด็นนั้น</li><li><b>สรุป</b> ตอบให้ตรงและครบทุกคำถามที่โจทย์ถาม</li></ol><p class="small muted">แบ่งเวลา: อ่านโจทย์และวางโครง 5 นาที · เขียน 16 นาที · ตรวจ 3 นาที ถ้าเกินเวลาให้ข้ามไปข้ออื่นก่อน</p></div>
     ${sets.length ? `<div class="card mt"><h3>ผลสอบครบชุด</h3>${sets.map(z => `<a class="eo-set" href="${href('practice', 'set-' + z.id)}" data-act="go" data-r="practice" data-a="set-${z.id}"><span class="badge ${z.sum * 2 >= z.nq * 10 ? 'ok' : 'warn'}">${z.sum}/${z.nq * 10}</span><span class="grow"><b>${esc(z.ti)}</b><small>${z.nq} ข้อ · ${fmtTime(z.id)}</small></span>${ic('chevron')}</a>`).join('')}</div>` : ''}
-    ${recent.length ? `<div class="card mt"><div class="card-head"><h3>ที่ฝึกล่าสุด</h3><span class="hint">รวม ${recent.length} ข้อ ${recent.reduce((n, h) => n + h.score, 0)}/${recent.length * 10} คะแนน</span></div>${recent.map(h => `<div class="px-line"><span class="badge ${h.score >= 5 ? 'ok' : 'warn'}">${h.score}/10</span><div class="grow"><b>${esc((subj(h.sid) || {}).name || '')}</b><div class="li-meta ellipsis">${esc(h.q)}</div></div><span class="small muted">${fmtTime(h.at)}</span></div>`).join('')}</div>` : ''}`;
+    ${recent.length ? `<div class="card mt"><div class="card-head px-rh"><h3>ที่ฝึกล่าสุด</h3><span class="hint">รวม ${recent.length} ข้อ ${recent.reduce((n, h) => n + h.score, 0)}/${recent.length * 10} คะแนน</span><button class="btn sm ghost danger" data-act="px-delall">${ic('trash')} ลบทั้ง ${recent.length} ข้อ</button></div>${recent.map(h => `<div class="px-line px-rc"><span class="badge ${h.score >= 5 ? 'ok' : 'warn'}">${h.score}/10</span><div class="grow"><b>${esc((subj(h.sid) || {}).name || '')}</b><div class="li-meta ellipsis">${esc(h.q)}</div></div><span class="small muted">${fmtTime(h.at)}</span><button class="btn sm icon ghost danger" data-act="px-del" data-a="${esc(P.hid(h))}" title="ลบข้อนี้" aria-label="ลบผลฝึก ${esc((subj(h.sid) || {}).name || '')} ${fmtTime(h.at)}">${ic('trash')}</button></div>`).join('')}</div>` : ''}`;
 };
 
 /* =====================================================================
@@ -10697,6 +10723,8 @@ async function studyAct(act, a, b, el) {
     case 'px-acopy': copyText(Grade.prompt(st, Grade.batch)); return;
     case 'px-aput': Grade.put($('#pxPaste').value); return;
     case 'px-quit': if (await ask('เลิกทำชุดนี้?', st.stage === 'write' ? 'คำตอบที่เขียนไว้จะหายไป' : 'ข้อที่มีคะแนนแล้วบันทึกไว้แล้ว ข้อที่ยังไม่มีคะแนนจะหายไป', { danger: true, ok: 'เลิกทำ', icon: 'x' })) { P.st = null; P.saveSt(); render(); } return;
+    case 'px-del': P.remove([a]); return;
+    case 'px-delall': { const l = P.hist.slice(-10).map(P.hid); if (l.length && await ask(`ลบผลฝึก ${l.length} ข้อที่แสดงอยู่?`, 'คะแนนและคำตอบของข้อเหล่านี้จะหายจากทุกเครื่อง และไม่ถูกนับในเรื่องที่อ่อนกับผลสอบครบชุดอีก', { danger: true, ok: `ลบ ${l.length} ข้อ` })) P.remove(l); return; }
     case 'px-close': P.st = null; P.saveSt(); render(); return;
     case 'pl-leg': PLAN.leg = a; render(); return;
     case 'crim-map': applyCrimMap(); render(); toast('เพิ่มวิชาและปรับผังกฎหมายอาญาแล้ว แก้ไขได้ในหน้าผังข้อสอบ', 'ok'); return;
