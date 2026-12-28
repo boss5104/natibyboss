@@ -12,12 +12,12 @@
  * (ตั้งง่ายที่สุด: เปิด Google Sheet → เมนู สรุปเนติบัณฑิต → ตั้งรหัสเข้าใช้ (ACCESS_KEY))
  */
 
-const APP_VERSION = '2.9.0';      // เวอร์ชันของไฟล์นี้ (แสดงในหน้าตั้งค่า)
+const APP_VERSION = '2.9.1';      // เวอร์ชันของไฟล์นี้ (แสดงในหน้าตั้งค่า)
 // 2 = เพิ่ม getFile และ news · 3 = เพิ่ม extractFile, digest (สรุปเนื้อหา) และ gradeAnswer (ตรวจคำตอบ)
 // 4 = บังคับ ACCESS_KEY, เลขหน้าในข้อความ, อ่านไฟล์สแกนเป็นช่วงหน้า, อ้างอิงหน้า, ประวัติฉบับ, ซิงค์ข้อมูลการเรียน, ถามจากคำบรรยาย
 const API_VERSION = 4;
 // ที่อยู่หน้าเว็บ — เปลี่ยนได้ด้วย Script Property WEB_URL
-const WEB_URL_DEFAULT = 'https://boss5104.github.io/nati/';
+const WEB_URL_DEFAULT = 'https://boss5104.github.io/natibyboss/';
 
 const DEFAULT_MODEL = 'claude-opus-5-5';
 const ANTHROPIC_VERSION = '2026-10-21';
@@ -376,7 +376,7 @@ function writeRows_(name, rows, known_) { // known_ = { at: เลขแถว�
 
 /** เลขสั่งรีเฟรชต้องเป็นค่าเดียวกันทุกบัญชี จึงเก็บนอกชีต (ชีตของแต่ละบัญชีมี Config ของตัวเอง) */
 function forceToken_(renew) {
-  if (renew) { setProp_('FORCE_TOKEN', String(Date.now())); Object.keys(SHARED).forEach(function (n) { cdel_('t:' + n); }); } // ล้างสำเนาตารางด้วย เผื่อเพิ่งแก้ข้อมูลใน Sheet เอง
+  if (renew) { setProp_('FORCE_TOKEN', String(Date.now())); dropCopies_(); } // ล้างสำเนาด้วย เผื่อเพิ่งแก้ข้อมูลใน Sheet เอง
   return prop_('FORCE_TOKEN') || '1';
 }
 
@@ -485,6 +485,12 @@ function cput_(k, v, sec) {
   try { CacheService.getScriptCache().put(k, v, sec); MEM[k] = v; } catch (e) { cdel_(k); }
 }
 function cdel_(k) { CacheService.getScriptCache().remove(k); MEM[k] = null; }
+/** มีคนแก้ Sheet เอง: ทิ้งสำเนาในแคชของแท็บนั้น คำขอถัดไปจึงอ่านค่าใหม่จาก Sheet ทันที (ไม่ส่งชื่อ = ทุกแท็บ)
+ *  aw = รุ่นของสำเนาแถวบัญชี (สถานะ สิทธิ์ AI ฯลฯ) · sn = ใช้งานล่าสุด · nx = รายการประกาศ · cv = เลขรุ่นของกระดานและประกาศ · cf = Config */
+const COPIES = { Accounts: ['aw', 'sn'], Notices: ['nx', 'cv'], Posts: ['cv'], Config: ['cf'] };
+function dropCopies_(name) {
+  (name ? [name] : Object.keys(SHARED).concat('Config')).forEach(function (n) { (SHARED[n] ? ['t:' + n, 'hd:' + n] : []).concat(COPIES[n] || []).forEach(cdel_); });
+}
 
 /** ค่าใน Script Properties: อ่านครั้งเดียวแล้วจำไว้ 10 นาที เพราะ Google ให้อ่านเขียนได้วันละ 50,000 ครั้ง · รหัสลับไม่ลงแคช อ่านตรงเสมอ */
 function prop_(k) {
@@ -967,7 +973,7 @@ function updateText_(args) {
     writeRows_('Files', [f]);
     bumpDataRev_();
   });
-  return { file: f, meta: meta_() };
+  return { file: fileOut_(f), meta: meta_() };
 }
 
 function fileText_(f) {
@@ -1957,7 +1963,7 @@ function absUrl_(href, base) {
 function news_(args) {
   const q = String(args.q || '').trim().slice(0, 100);
   const cache = CacheService.getScriptCache();
-  const key = 'news:' + Utilities.base64EncodeWebSafe(Utilities.newBlob(q).getBytes()).slice(0, 200);
+  const key = 'news:' + sha_(q); // ย่อทั้งคำค้น คำค้นยาวที่ขึ้นต้นเหมือนกันจึงไม่ได้ผลของกันและกัน
   if (!args.force) {
     const hit = cache.get(key);
     if (hit) return JSON.parse(hit);
@@ -2012,7 +2018,8 @@ function news_(args) {
   });
   items.sort(function (a, b) { return (a.from === 'thaibar' ? 0 : 1) - (b.from === 'thaibar' ? 0 : 1) || b.ts - a.ts; });
   const out = { items: items.slice(0, 80), fetchedAt: Date.now(), q: q, errors: errors };
-  try { cache.put(key, JSON.stringify(out), NEWS_CACHE_SEC); } catch (e) { /* ใหญ่เกินแคช ข้ามไป */ }
+  // ดึงไม่ได้เลย: จำไว้แค่ 2 นาที ไม่อย่างนั้นหน้าข่าวจะว่างค้างไปอีก 3 ชั่วโมงทั้งที่เว็บต้นทางกลับมาแล้ว
+  try { cache.put(key, JSON.stringify(out), !items.length && errors.length ? 120 : NEWS_CACHE_SEC); } catch (e) { /* ใหญ่เกินแคช ข้ามไป */ }
   return out;
 }
 
@@ -2379,8 +2386,8 @@ function acctChange_(x) {
     const lim = limit_('acct:chg:' + a.id, 8, 600, 'ใส่รหัสผ่านผิดหลายครั้ง กรุณารอ 10 นาทีแล้วลองใหม่');
     if (sha_(a.salt + ':' + x.auth) !== a.hash) { lim.hit(); throw coded_('BAD_PASSWORD', 'รหัสผ่านปัจจุบันไม่ถูกต้อง'); }
     lim.clear();
-    if (x.login && x.login !== a.login) {
-      const login = str_(x.login, 40).trim().toLowerCase();
+    const login = str_(x.login, 40).trim().toLowerCase();
+    if (login && login !== a.login) {
       if (a.role === 'admin') throw coded_('BAD_LOGIN', 'ไอดีผู้ดูแลเปลี่ยนไม่ได้');
       if (!ACCT_LOGIN.test(login) || ACCT_RESERVED.test(login)) throw coded_('BAD_LOGIN', 'ไอดีนี้ใช้ไม่ได้');
       if (dirBy_('login', login)) throw coded_('TAKEN', 'มีผู้ใช้ไอดีนี้แล้ว กรุณาตั้งไอดีอื่น');
@@ -2751,7 +2758,8 @@ function commNoticeRead_(x) {
   rate_(c.me, 'read', 12, 21600);
   const content = images.map(function (b) { return { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b } }; });
   content.push({ type: 'text', text: (text ? '<document>\n' + text.replace(/<\/?document>/gi, '') + '\n</document>\n\n' : '') + 'ดึงข้อมูลจากประกาศนี้' });
-  const r = JSON.parse(callClaude_(content, { system: NOTICE_SYSTEM, schema: NOTICE_SCHEMA }).text), date = isoDay_(r.date);
+  const res = callClaude_(content, { system: NOTICE_SYSTEM, schema: NOTICE_SCHEMA }); if (res.stop === 'max_tokens') throw coded_('RETRY', 'ประกาศยาวเกินเพดาน ลองส่งทีละหน้า');
+  const r = JSON.parse(res.text), date = isoDay_(r.date);
   const pairs = (r.facts || []).slice(0, 8).map(function (f) { return { label: str_(f.label, 40).replace(/[:\n]/g, ' ').trim(), text: str_(f.text, 200).replace(/\s+/g, ' ').trim() }; }).filter(function (f) { return f.label && f.text; });
   const plan = (r.plan || []).slice(0, 14).map(function (p) { return { what: str_(p.what, 60).replace(/[:\n]/g, ' ').trim(), start: isoDay_(p.start), end: isoDay_(p.end), kind: p.kind === 'by' || p.kind === 'from' ? p.kind : 'on', time: str_(p.time, 30).trim(), quote: str_(p.quote, 160).replace(/\s+/g, ' ').trim() }; }).filter(function (p) { return p.what && p.start; });
   // facts = รูปแบบเดิม สำหรับหน้าเว็บรุ่นก่อน 4.4.0
@@ -3126,6 +3134,7 @@ function forceRefreshAllClients() {
 function onEdit(e) {
   try {
     const name = e && e.range && e.range.getSheet().getName();
+    if (name) dropCopies_(name);
     if (name && name !== 'Config') bumpDataRev_();
   } catch (err) { /* ignore */ }
 }
