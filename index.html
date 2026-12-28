@@ -2764,7 +2764,7 @@ button,a,label,select,input,.dropzone{touch-action:manipulation}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเปลี่ยนเป็นเวอร์ชันใหม่เองเมื่อว่าง (Upd) · แก้เลขนี้พร้อมเพิ่มรายการใน RELEASES เมื่อมีของใหม่ให้ผู้ใช้เห็น
-const STATIC_VERSION = '4.6.0';
+const STATIC_VERSION = '4.6.1';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 4;
@@ -2777,12 +2777,13 @@ const LIBS = {
   pdf: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
   mammoth: 'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js',
   marked: 'https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js',
-  purify: 'https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js',
+  purify: 'https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js',
   h2c: 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
   jspdf: 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
   pdflib: 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
   tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'
 };
+// ทุกจุดที่เปิด PDF ต้องส่ง isEvalSupported: false (pdf.js รุ่นนี้มีช่องโหว่ CVE-2024-4367 ที่ฟอนต์ในไฟล์สั่งรันโค้ดได้)
 const PDF_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 
 const LEGS = [
@@ -2908,6 +2909,9 @@ const TABLE_KEY = { Subjects: 'subjects', Files: 'files', Summaries: 'summaries'
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
+/** #หน้า/ก/ข → ['หน้า', 'ก', 'ข'] ลิงก์ที่ถูกตัดหรือมี % เดี่ยว ๆ ถอดรหัสไม่ได้ ให้ใช้ตามที่เห็นแทนการหยุดทั้งหน้า */
+const unUri = s => { try { return decodeURIComponent(s); } catch (e) { return s; } };
+const hashParts = h => String(h || '').replace(/^[^#]*#/, '').split('/').map(unUri);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** ทำงานหลายชิ้นพร้อมกันไม่เกิน n ชิ้น */
 const pool = async (tasks, n) => { let i = 0; const out = []; await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, async () => { while (i < tasks.length) { const k = i++; out[k] = await tasks[k](); } })); return out; };
@@ -3345,11 +3349,13 @@ function setActivity(text) { S.activity = text || ''; Job.one('act', S.activity)
 const Sync = {
   running: null, again: false, timer: null, retry: 0,
   pendingCount() { return Object.values(S.pending).reduce((n, t) => n + Object.keys(t).length, 0); },
+  /** แก้ต่อจากข้อมูลที่เห็นอยู่ต้องใหม่กว่าเสมอ ถ้านาฬิกาเครื่องนี้ช้ากว่าเครื่องที่แก้ล่าสุด เซิร์ฟเวอร์จะทิ้งการแก้ไขไปเงียบ ๆ */
+  stamp(rec, cur) { if (cur && rec.updatedAt) rec.updatedAt = Math.max(Number(rec.updatedAt) || 0, (Number(cur.updatedAt) || 0) + 1); return rec; },
   queue(table, rec) {
-    S.pending[table][rec.id] = Object.assign({}, S.pending[table][rec.id] || {}, rec);
     // ปรับข้อมูลในเครื่องทันที (optimistic)
     const list = S[TABLE_KEY[table]];
     const cur = list.find(r => r.id === rec.id);
+    S.pending[table][rec.id] = Object.assign({}, S.pending[table][rec.id] || {}, this.stamp(rec, cur));
     if (cur) Object.assign(cur, rec); else list.push(Object.assign({}, rec));
     invalidate();
     saveCache();
@@ -3359,7 +3365,7 @@ const Sync = {
   /** แก้หลายแถวในครั้งเดียว ส่งขึ้นชีตเป็นคำขอเดียว */
   queueAll(table, recs) {
     const list = S[TABLE_KEY[table]], by = new Map(list.map(r => [r.id, r]));
-    recs.forEach(rec => { S.pending[table][rec.id] = Object.assign({}, S.pending[table][rec.id] || {}, rec); const cur = by.get(rec.id); if (cur) Object.assign(cur, rec); else list.push(Object.assign({}, rec)); });
+    recs.forEach(rec => { const cur = by.get(rec.id); S.pending[table][rec.id] = Object.assign({}, S.pending[table][rec.id] || {}, this.stamp(rec, cur)); if (cur) Object.assign(cur, rec); else list.push(Object.assign({}, rec)); });
     invalidate(); saveCache(); if (S.sync.status !== 'syncing') setSync('pending'); this.schedule(1200);
   },
   schedule(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
@@ -3556,6 +3562,11 @@ const Upd = {
 
 /** สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน: [ไอคอน, หัวข้อ, รายละเอียด, หน้าที่เปิดไป, 1 = เห็นเฉพาะผู้ดูแล] */
 const RELEASES = [
+  ['4.6.1', [
+    ['exam', 'แยกธงคำตอบได้ครบขึ้น', 'ไฟล์ข้อสอบที่ขึ้นหน้าใหม่ทุกข้อ ธงคำตอบไม่ปนไปอยู่ในโจทย์อีก และข้อ 1 ที่อยู่ใต้หัวกระดาษไม่หาย ชุดที่นำเข้าไปแล้วให้อัปโหลดใหม่', 'practice', 1],
+    ['refresh', 'แก้ไขแล้วไม่หาย', 'ชื่อไฟล์หรือวิชาที่แก้ในเครื่องที่นาฬิกาเดินช้าไม่ถูกทิ้งตอนซิงค์ และปุ่มซิงค์ตอนนี้บอกตรง ๆ เมื่อซิงค์ไม่สำเร็จ', 'settings'],
+    ['lock', 'เปิดไฟล์ปลอดภัยขึ้น', 'ปิดช่องโหว่ของตัวอ่าน PDF และอัปเดตตัวกรองเนื้อหาที่แสดงในสรุป', ''],
+    ['database', 'วาง Code.gs 2.9.1', 'แก้ข้อมูลใน Google Sheet แล้วมีผลทันที หน้าข่าวไม่ว่างค้างเมื่อเว็บต้นทางล่มชั่วคราว และไม่ส่งลิงก์ Drive ของผู้ดูแลให้ผู้ใช้', 'admin', 1]]],
   ['4.6.0', [
     ['share', 'ชวนเพื่อนใช้', 'มี QR ลิงก์ และรูปพร้อม QR สำหรับส่งใน LINE หรือ Facebook กดได้จากเมนูด้านข้างหรือรูปโปรไฟล์', ''],
     ['globe', 'อ่านบางหน้าได้โดยไม่ต้องสมัคร', 'อายุความที่ต้องจำ เรื่องที่มักสับสน และผังข้อสอบ 4 ขา เปิดเป็นหน้าสาธารณะ ส่งลิงก์ให้เพื่อนอ่านได้เลย', '']]],
@@ -3659,7 +3670,7 @@ const countPages = str => parseRanges(str).reduce((n, [a, b]) => n + b - a + 1, 
 
 function openPdf(data) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
-  return pdfjsLib.getDocument({ data }).promise;
+  return pdfjsLib.getDocument({ data, isEvalSupported: false }).promise;
 }
 /** หน้านี้ใช้ข้อความที่ดึงได้ไหม: ว่าง หรืออักขระเพี้ยนเกือบทั้งหน้า = ต้องอ่านจากภาพ */
 function pageUnreadable(t) {
@@ -4528,10 +4539,6 @@ Object.assign(Digest, {
       const cases = rows.filter(d => d.topic === name).slice(0, 3);
       const more = pick(main.filter(u => u.rules || u.def || u.secs.length || u.exc), Math.min(8, Math.max(2, Math.round(U.length * .12))), 220, 2.4, fresh, near);
       if (!rule.length && !lists.length && !exc.length && !tm.length && !cases.length) return;
-      // เลขมาตราที่ต้องอ้างในคำตอบ: มาตราในช่วงของเรื่องนี้ที่กล่าวถึงบ่อยที่สุด
-      const shown = new Set([].concat(rule, exc, tm).flatMap(x => (x.secs || []).map(y => y.no)).concat(lists.map(l => l.h.replace(/^.*ม\./, '')), rule.flatMap(x => x.t ? secRefs(x.t, dft).map(y => y.no) : [])));
-      const cs = [...R.secs.values()].filter(x => inTopic(e, x.no) && (!dft || x.code === dft) && (shown.has(x.no) || R.sections.has(x.code + '|' + x.no))).sort((a, b) => (shown.has(b.no) ? 9 : 0) + b.n - (shown.has(a.no) ? 9 : 0) - a.n).slice(0, 3).sort((a, b) => secNum(a.no) - secNum(b.no));
-      const kws = e.t.kw.filter(k => k.length > 3 && main.some(u => u.t.includes(k))).slice(0, 3);
       // แนวเขียนตอบ 3 ส่วนแบบกระดาษคำตอบ: ใช้ฎีกาในไฟล์เป็นตัวอย่างการวินิจฉัย ส่วนที่ไฟล์ไม่มีเว้นช่องให้เติม ไม่แต่งเอง
       const law = rule.filter(x => x.no).sort((a, b) => (R.secs.get(dft + '|' + b.no) || { n: 0 }).n - (R.secs.get(dft + '|' + a.no) || { n: 0 }).n);
       const exm = cases.map(d => { const i = heldAt(d.gist), f = i > 0 ? d.gist.slice(0, i).trim() : ''; return { d, f: f.length >= 25 && !/…/.test(f) ? this.brief(f, 200) || clipTh(f, 200) : '', r: result(d), no: secRefs(d.gist, dft).map(y => y.no).find(no => law.some(x => x.no === no) || lists.some(l => l.h.endsWith('ม.' + no))) }; }).filter(x => x.f && x.no)[0]; // ใช้เป็นตัวอย่างเฉพาะฎีกาที่อ้างมาตราเดียวกับหลัก ไม่จับคู่ข้ามเรื่อง
@@ -4672,7 +4679,7 @@ function aliasCites(md, files, full) {
 const plainCites = md => String(md || '').replace(CITE_RE(), '($1)');
 /** เปิดไฟล์ตรงหน้าที่อ้าง และจำจุดที่อ่านค้างไว้ให้ปุ่มย้อนกลับ */
 function openCite(hash) {
-  const p = hash.replace(/^.*#/, '').split('/').map(decodeURIComponent);
+  const p = hashParts(hash);
   S.back = { hash: location.hash, y: scrollY };
   go('file', p[1], p[2]);
 }
@@ -5173,7 +5180,7 @@ function go(name, a, b) {
   window.scrollTo(0, 0);
 }
 function readHash() {
-  const parts = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  const parts = hashParts(location.hash);
   setRoute(parts[0] || 'home', parts[1], parts[2]);
 }
 /** #summarize เป็นหน้าเดียวกับ #digest ต่างกันที่เลือกไฟล์และรูปแบบเอง (ลิงก์เก่าและคีย์ S ยังใช้ได้) */
@@ -7321,8 +7328,10 @@ const News = {
     try {
       const q = opts.q != null ? opts.q : this.st.q;
       const r = await Backend.call('news', { q, force: !!opts.force });
-      Object.assign(this.st, { items: r.items || [], fetchedAt: r.fetchedAt || Date.now(), q: r.q || '' });
       this.errors = r.errors || [];
+      if (!(r.items || []).length && this.errors.length) { // ทุกเว็บต้นทางไม่ตอบ: เก็บข่าวเดิมไว้ และลองใหม่เมื่อเปิดหน้านี้อีกครั้ง
+        this.err = 'เว็บต้นทางไม่ตอบในขณะนี้ เปิดหน้านี้ใหม่อีกครั้งในอีกสักครู่'; if ((r.q || '') !== (this.st.q || '')) Object.assign(this.st, { items: [], fetchedAt: 0, q: r.q || '' });
+      } else Object.assign(this.st, { items: r.items || [], fetchedAt: r.fetchedAt || Date.now(), q: r.q || '' });
       this.save();
     } catch (e) {
       const m = e.message || String(e);
@@ -8907,10 +8916,11 @@ const ExamText = {
   strip(pages) {
     const ends = p => p.map((x, i) => [x, i]).filter(([, i]) => i < 3 || i >= p.length - 3), n = {}, all = pages.filter(p => p.length).length;
     pages.forEach(p => new Set(ends(p).map(([x]) => this.key(x.t))).forEach(k => { n[k] = (n[k] || 0) + 1; }));
-    const start = new RegExp(`ข้อ(?:ที่)?\\s*${this.N}(?![๐-๙\\d])`);
+    const start = new RegExp(`ข้อ(?:ที่)?\\s*${this.N}(?![๐-๙\\d])`), bare = /^\(?(?:คำถาม|โจทย์|ธงคำตอบ|แนวคำตอบ|เฉลย|คำตอบ|ตอบ)\)?\s*[:.]?$/;
     return pages.map(p => { const e = new Set(ends(p).map(([, i]) => i)); return p.filter((x, i) => {
       const t = x.t.trim(); if (this.JUNK.test(t) || /^ผู้(?:ใช้งาน|ดาวน์โหลด)\s*:/.test(t)) return false; if (!e.has(i)) return true;
       if (this.PAGE.test(t)) return false; const k = this.key(t);
+      if (bare.test(t) && (i || n[k] < all * .8)) return true; // "ธงคำตอบ" ที่ขึ้นหน้าใหม่ทุกข้อไม่ใช่หัวกระดาษ ถ้าตัดทิ้งธงจะไปปนกับโจทย์
       return !(k.length > 2 && t.length < 110 && all >= 3 && n[k] >= 3 && n[k] >= all * .3 && !start.test(t));
     }); });
   },
@@ -8982,7 +8992,7 @@ const ExamText = {
       if (m) {
         const own = m[1] ? this.num(m[1]) : 0, want = it ? it.no + 1 : 1, tail = /ข้อ(?:ที่)?\s*[๐-๙\d]+\s*[.:]?\s*\(?\s*สมัย(?:ที่)?\s*([๐-๙\d]{2})/.exec(t), T = own || (tail ? this.num(tail[1]) : 0);
         const next = it && no === it.no + 1 && (whole(it) || !rest || /^(?:คำถาม|โจทย์)/.test(rest)), after = it && it.a.length > 0, again = it && no === 1 && it.no >= 3 && whole(it) && (() => { let n = rest.length; for (let j = i + 1; j < Math.min(P.length, i + 60); j++) { const z = P[j].t.match(START); if (z) return this.num(z[3]) === 2 && n > 200; n += P[j].t.length; } return false; })();
-        const jump = it && no > it.no && no <= it.no + 4 && whole(it), ok = !MID.test(rest) && (T || !it || next || jump || again) && !(p.soft && !next);
+        const jump = it && no > it.no && no <= it.no + 4 && whole(it), ok = !MID.test(rest) && (T || !it || next || jump || again) && !(p.soft && !next && (it || no !== 1)); // ข้อ 1 ที่ต่อจากหัวกระดาษเต็มบรรทัดนับเป็นข้อใหม่เสมอ
         if (ok) {
           done(); if (!pap) pap = paper({}); if (T && T !== pap.term) { const o = { leg: pap.leg, term: T, year: m[2] ? this.num(m[2]) : 0, half: pap.half }; pap = !pap.items.length && !pap.term ? Object.assign(pap, o) : paper(o); }
           const h = tail ? t.replace(/^.*?\(?\s*สมัย(?:ที่)?\s*[๐-๙\d]{2}[^)]{0,30}\)?\s*[:.–-]?\s*/, '') : rest;
@@ -9031,7 +9041,7 @@ const ExamText = {
 };
 
 const Exam = {
-  list: LS.get('nati.exams', []) || [], data: new Map(), at: 0, miss: 0, busy: null, draft: null, ready: null, open: new Set(), filt: LS.get('nati.exF', '') || '',
+  list: LS.get('nati.exams', []) || [], data: new Map(), at: 0, miss: 0, busy: null, draft: null, open: new Set(), filt: LS.get('nati.exF', '') || '',
   can: () => isAdmin() || !Backend.center,
   /** ใช้งานแบบไม่มีศูนย์กลางบัญชี: เก็บชุดข้อสอบไว้ในเครื่องนี้ */
   local: () => !Backend.center,
@@ -9067,7 +9077,7 @@ const Exam = {
   openPdf(file) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER; if (file.size < 2e7) return file.arrayBuffer().then(openPdf);
     const r = new pdfjsLib.PDFDataRangeTransport(file.size, null); r.requestDataRange = (a, b) => { file.slice(a, b).arrayBuffer().then(d => r.onDataRange(a, new Uint8Array(d)), () => r.abort()); };
-    return pdfjsLib.getDocument({ range: r, length: file.size, disableAutoFetch: true, disableStream: true, rangeChunkSize: 1 << 18 }).promise;
+    return pdfjsLib.getDocument({ isEvalSupported: false, range: r, length: file.size, disableAutoFetch: true, disableStream: true, rangeChunkSize: 1 << 18 }).promise;
   },
   say(m) { const B = this.busy; if (!B) return; if (m) B.msg = m; setActivity(B.msg); const el = $('#eoMsg'); if (el) { el.textContent = B.msg; const b = $('#eoBar'); if (b) b.style.width = (B.n ? Math.round(B.i / B.n * 100) : 0) + '%'; } },
   /** ภาพหนึ่งหน้า → บรรทัดข้อความ (AI ถ้าเลือกไว้ ไม่อย่างนั้นอ่านในเครื่อง) */
@@ -10203,7 +10213,7 @@ const Tutor = {
     if (!all && (x.dataset.x.includes('|h:') || x.dataset.x.includes('|qa:'))) { let n = x.previousElementSibling; for (; n && !/^H[1-3]$/.test(n.tagName) && !n.classList.contains('xp'); n = n.previousElementSibling) src.unshift(n); if (n && /^H/.test(n.tagName)) src.unshift(n); } else src.push(from);
     src.forEach(n => c.append(n.cloneNode(true)));
     c.querySelectorAll('.xp,.no-print,button,.n-map,.n-key').forEach(n => n.remove());
-    c.querySelectorAll('a.cite').forEach(a => { const m = (a.getAttribute('href') || '').match(/#file\/([^/]+)(?:\/(\d+))?/); if (m) cites.push({ id: decodeURIComponent(m[1]), p: Number(m[2]) || 0 }); a.remove(); });
+    c.querySelectorAll('a.cite').forEach(a => { const m = (a.getAttribute('href') || '').match(/#file\/([^/]+)(?:\/(\d+))?/); if (m) cites.push({ id: unUri(m[1]), p: Number(m[2]) || 0 }); a.remove(); });
     c.querySelectorAll('li,p,h2,h3,.tp-h,.sheet-r,.ent-h,.ent-b,.ent-tip,tr,td').forEach(n => n.append('\n'));
     return { text: c.textContent.replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n\s*/g, '\n').trim().slice(0, all ? 4000 : 5000), cites };
   },
@@ -11718,7 +11728,7 @@ const Viewer = {
         this.status('กำลังเปิด PDF…');
         await loadLib('pdf');
         pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
-        this.pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await rec.blob.arrayBuffer()) }).promise;
+        this.pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await rec.blob.arrayBuffer()), isEvalSupported: false }).promise;
         this.kind = 'pdf'; return;
       }
       if (/wordprocessingml/.test(type) || name.endsWith('.docx')) {
@@ -13181,7 +13191,7 @@ const Viewer = {
     if (!['more', 'tool', 'pentype', 'colorpop', 'sizepop', 'ruler', 'rkind', 'rcolor', 'rskin', 'runit', 'hlmode', 'hlfit', 'steady', 'scrib', 'hold'].includes(a)) this.closePop();
     const f = this.file() || {};
     switch (a) {
-      case 'back': if (S.back && S.back.hash) { go(...S.back.hash.replace(/^#/, '').split('/').map(decodeURIComponent)); break; } go('leg', f.leg || 'civil', f.subjectId || ''); break;
+      case 'back': if (S.back && S.back.hash) { go(...hashParts(S.back.hash)); break; } go('leg', f.leg || 'civil', f.subjectId || ''); break;
       case 'tool': if ($('#vwPop') && VWC.tool === b) { this.closePop(); break; } this.setTool(b); break;
       case 'color': this.setColor(b); break;
       case 'colorpop': if ($('#vwPop') && $('#cpHex')) this.closePop(); else this.pop('color', el); break;
@@ -13439,7 +13449,7 @@ document.addEventListener('click', async e => {
     case 'side-legs-all': LEGS.forEach(l => { SIDE.legs[l.id] = a === '1' ? 1 : 0; }); saveSide(); renderSidebar(); break;
     case 'vw': Viewer.cmd(a, b, el); break;
     case 'side-mini': SIDE.mini = !SIDE.mini; saveSide(); applySideMini(); if (S.route.name === 'file') Viewer.relayout(); break;
-    case 'sync-now': $('#refreshMenu').classList.add('hidden'); await Sync.run(); toast('ซิงค์ข้อมูลแล้ว'); break;
+    case 'sync-now': $('#refreshMenu').classList.add('hidden'); if (await Sync.run()) toast('ซิงค์ข้อมูลแล้ว'); else toast(navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต จะซิงค์ให้เองเมื่อต่อได้' : 'ซิงค์ไม่สำเร็จ: ' + S.sync.detail, 'err'); break;
     case 'reload-data': {
       $('#refreshMenu').classList.add('hidden');
       setSync('syncing');
@@ -14377,7 +14387,6 @@ const isoOf = (y, m, d) => { y = Number(y); if (y < 100) y += 2500; if (y > 2400
 const MON_RE = TH_MONTHS.map((x, i) => x + '|' + TH_MON[i].replace(/\./g, '\\.?\\s?')).join('|');
 const monOf = w => { const k = w.replace(/\s/g, ''); return TH_MONTHS.findIndex((x, n) => x === k || TH_MON[n].replace(/\./g, '') === k.replace(/\./g, '')); };
 /** ตัวเลขที่อ่านไม่ชัด (□) ทำให้เลขทั้งกลุ่มใช้ไม่ได้ จึงไม่เดาวันที่จากเลขที่เหลือ */
-const sureNum = t => thaiDigits(t).replace(/[\d.,:/]*□[\d□.,:/]*/g, '□').replace(/[ \u00a0]+/g, ' ');
 /* ---------- อ่านประกาศ: ซ่อมข้อความ → หาวันที่ทุกแห่ง → จับคู่กับเรื่องที่ทำในวันนั้น ----------
  * หลัก: เอาเฉพาะที่พิมพ์อยู่ในประกาศจริง วันที่อ้างอิง (ลงวันที่ / เมื่อวันที่ / วันเดิมที่ถูกเลื่อน) ไม่นับเป็นกำหนดการ */
 const AM_WORDS = ['สานัก', 'กาหนด', 'กาลัง', 'กากับ', 'คาร้อง', 'คาขอ', 'คาสั่ง', 'คาตอบ', 'คาถาม', 'คาแนะนา', 'คาว่า', 'คานวณ', 'คานึง', 'ถ้อยคา', 'ชาระ', 'ชารุด', 'ทาการ', 'ทาให้', 'ทาบัตร', 'ทาหนังสือ', 'จัดทา', 'กระทา', 'นามา', 'นาส่ง', 'นาไป', 'นาหลักฐาน', 'นาบัตร', 'แนะนา', 'จานวน', 'จาเป็น', 'จากัด', 'ประจา(?!น)', 'จาหน่าย', 'สาเนา', 'สาเร็จ', 'สาหรับ', 'สาคัญ', 'สารอง(?!ค์|ง)', 'สารวจ', 'ดาเนิน', 'ลาดับ', 'อานาจ', 'อานวย', 'อาเภอ', 'ตาบล', 'ตาแหน่ง', 'ตารา(?!ง)', 'รามคาแหง', 'เวียงคา', 'บารุง', 'บาเหน็จ', 'ภาคค่า(?!ธรรม|ใช้|บ|ส)', 'ต่ากว่า', 'ซ้า(?!ย)', 'น้าท่วม'].map(w => [new RegExp((/^[คช]า/.test(w) ? '(รา|วิ)?' : '()') + w, 'g'), w.replace(/\(.*$/, '')]);
@@ -15086,7 +15095,7 @@ const CM = {
   }
 };
 /** เซิร์ฟเวอร์เป็นรุ่นนี้ขึ้นไปไหม (รุ่นเก่ากว่า 2.8.0 ไม่ได้บอกรุ่นมากับ acctTouch) */
-const GS_WANT = '2.9.0'; // รุ่นของ Code.gs ที่มากับหน้าเว็บนี้
+const GS_WANT = '2.9.1'; // รุ่นของ Code.gs ที่มากับหน้าเว็บนี้
 const gsNew = (v, app = CM.app) => { const a = String(app || '').split('.').map(Number), b = v.split('.').map(Number); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; return true; };
 /** สถานะของผู้ใช้: ใช้งานอยู่ตอนนี้ หรือใช้ล่าสุดเมื่อไร */
 const presence = (on, last) => on ? '<em class="ch-on">ใช้งานอยู่</em>' : last ? `<span class="ch-off" title="${fmtTime(last)}">ใช้ล่าสุด ${ago(last)}</span>` : '';
@@ -15358,7 +15367,7 @@ const Admin = {
     const cf = (window.NATI_CONFIG || {}).accountApi; return `<div class="cm-bar"><div class="seg">${Object.keys(GUIDES).map(k => `<button class="${this.g === k ? 'active' : ''}" data-ad="gd" data-a="${k}">${GUIDES[k].t}</button>`).join('')}</div></div><div class="card"><p class="muted" style="margin-top:0">${GUIDES[this.g].s}</p>${guideHtml(this.g)}</div>
       <div class="section-head"><h2>ให้ลิงก์หลักของเว็บสมัครได้เลย</h2>${cf ? '<span class="badge ok">ตั้งค่าแล้ว</span>' : ''}</div><div class="card">${this.cfg()}</div>`;
   },
-  cfg() { const cf = (window.NATI_CONFIG || {}).accountApi; return cf ? `<p style="margin:0">ผู้ใช้เปิด <b>${esc(Site.url())}</b> แล้วสมัครได้ทันที</p>` : `<ol class="gd one"><li><div class="gd-x"><span class="gd-n">1</span><div><b>วาง URL ลงใน config.js</b><p>ตอนนี้ต้องส่งลิงก์สมัครแบบยาว ถ้าใส่ URL นี้ใน GitHub แล้ว ลิงก์สั้นของเว็บจะสมัครได้เลย URL นี้ไม่ใช่ความลับ</p><div class="row"><button class="btn sm primary" data-ad="copy-cfg">${ic('copy')} คัดลอก URL</button><a class="btn sm" href="https://github.com/boss5104/nati/edit/main/config.js" target="_blank" rel="noopener">${ic('external')} เปิด config.js</a></div></div></div>${Shot.get('git')}</li></ol>`; },
+  cfg() { const cf = (window.NATI_CONFIG || {}).accountApi; return cf ? `<p style="margin:0">ผู้ใช้เปิด <b>${esc(Site.url())}</b> แล้วสมัครได้ทันที</p>` : `<ol class="gd one"><li><div class="gd-x"><span class="gd-n">1</span><div><b>วาง URL ลงใน config.js</b><p>ตอนนี้ต้องส่งลิงก์สมัครแบบยาว ถ้าใส่ URL นี้ใน GitHub แล้ว ลิงก์สั้นของเว็บจะสมัครได้เลย URL นี้ไม่ใช่ความลับ</p><div class="row"><button class="btn sm primary" data-ad="copy-cfg">${ic('copy')} คัดลอก URL</button><a class="btn sm" href="https://github.com/boss5104/natibyboss/edit/main/config.js" target="_blank" rel="noopener">${ic('external')} เปิด config.js</a></div></div></div>${guidePic('git')}</li></ol>`; },
 
   /* ---- เปิดระบบครั้งแรก (โหมดเจ้าของเครื่อง) ---- */
   async probe() {

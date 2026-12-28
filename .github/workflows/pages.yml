@@ -26,6 +26,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # ไม่ผ่าน = หยุดตรงนี้ เว็บที่ใช้อยู่ไม่ถูกแตะ
+      - name: Check code
+        run: node tools/check.mjs
       - name: Prepare site
         run: |
           mkdir _site
