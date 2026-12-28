@@ -19,6 +19,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      INDEXNOW_KEY: 7c1f0e5b9a3d4826b4e2f8a6d05c9137 # ไม่ใช่ความลับ ใช้ยืนยันกับ Bing ว่าเป็นเจ้าของเว็บ (indexnow.org)
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -39,7 +41,7 @@ jobs:
           # หน้าเว็บ 4.3.0 ที่ยังเปิดค้างอยู่อ่านไฟล์นี้และจะขึ้นหน้าต่างนับถอยหลังทันทีที่เลขเปลี่ยน จึงตรึงเลขเดิมไว้
           # เครื่องเหล่านั้นได้เวอร์ชันใหม่เองเมื่อเปิดเว็บครั้งถัดไป
           echo '{"v":"4.3.0+2ae3455"}' > _site/version.json
-          cp -r sw.js config.js manifest.webmanifest icons guide _site/
+          cp -r sw.js config.js manifest.webmanifest icons guide share _site/
           # ปุ่ม "คัดลอกโค้ด" ในคู่มือของผู้ดูแลอ่านจากไฟล์นี้
           cp apps-script/Code.gs _site/Code.gs
           # ที่อยู่เว็บในโค้ดและไฟล์แอปมาจากชื่อ repo เอง เปลี่ยนชื่อ repo (= เปลี่ยนลิงก์) แล้วไม่ต้องแก้ไฟล์
@@ -48,7 +50,18 @@ jobs:
           grep -qF "const WEB_URL_DEFAULT = '${SITE}';" _site/Code.gs
           sed -i "s#\"url\": \"https://[^\"]*/manifest.webmanifest\"#\"url\": \"${SITE}manifest.webmanifest\"#" _site/manifest.webmanifest
           grep -qF "\"${SITE}manifest.webmanifest\"" _site/manifest.webmanifest
+          # หน้าความรู้สาธารณะและ sitemap ให้ Google เก็บ (เนื้อหามาจากตารางใน index.html)
+          sed -i "s#https://boss5104.github.io/natibyboss/#${SITE}#g" _site/index.html
+          node tools/build_pages.mjs _site "$SITE"
+          # ไฟล์ยืนยันความเป็นเจ้าของจาก Google Search Console / Bing: วางไว้ที่หน้าแรกของ repo แล้วขึ้นเว็บให้เอง
+          for f in google*.html BingSiteAuth.xml; do if [ -f "$f" ]; then cp "$f" _site/; fi; done
           touch _site/.nojekyll
+          # หน้าที่เปลี่ยนจากบนเว็บ เก็บไว้แจ้ง Bing หลัง deploy
+          sed -n 's#.*<loc>\(.*\)</loc>.*#\1#p' _site/sitemap.xml | while read -r u; do
+            p="${u#"$SITE"}"; [ -z "$p" ] && continue
+            curl -sfL --max-time 20 "$u" | cmp -s - "_site/${p}index.html" || echo "$u"
+          done > "$RUNNER_TEMP/changed.txt"
+          echo "${INDEXNOW_KEY}" > "_site/${INDEXNOW_KEY}.txt"
       - name: Build app icons from icons/source.*
         run: |
           SRC=$(ls icons/source.png icons/source.jpg icons/source.jpeg icons/source.webp 2>/dev/null | head -1)
@@ -64,3 +77,12 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+      # แจ้ง Bing (Yahoo, DuckDuckGo และ Copilot ใช้ข้อมูลชุดเดียวกัน) เฉพาะหน้าที่เปลี่ยน · Google ไม่รับวิธีนี้ ใช้ Search Console
+      - name: Notify Bing of changed pages
+        continue-on-error: true
+        run: |
+          [ -s "$RUNNER_TEMP/changed.txt" ] || exit 0
+          SITE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          jq -Rn --arg host "${GITHUB_REPOSITORY_OWNER}.github.io" --arg key "$INDEXNOW_KEY" --arg loc "${SITE}${INDEXNOW_KEY}.txt" --arg home "$SITE" \
+            '{host:$host, key:$key, keyLocation:$loc, urlList:([$home] + [inputs])}' "$RUNNER_TEMP/changed.txt" |
+            curl -sS --fail-with-body --max-time 30 -H 'Content-Type: application/json; charset=utf-8' --data-binary @- https://api.indexnow.org/indexnow

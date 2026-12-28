@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081347">
-<meta name="description" content="คลังคำบรรยายและสรุปเนติบัณฑิตทั้ง 4 กลุ่มวิชา พร้อมการ์ดทบทวน จับเวลาอ่าน และส่งออกไป GoodNotes">
+<meta name="description" content="เว็บแอปเตรียมสอบเนติบัณฑิต เก็บคำบรรยาย ทำสรุป จดบนไฟล์ ทบทวนการ์ด ฝึกเขียนตอบ และวางแผนอ่าน ครบแพ่ง อาญา วิ.แพ่ง วิ.อาญา ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์">
+<!-- ข้อมูลให้ Google และภาพตัวอย่างลิงก์ใน LINE / Facebook · ที่อยู่เว็บเปลี่ยนตามชื่อ repo ให้เองตอน deploy -->
+<link rel="canonical" href="https://boss5104.github.io/natibyboss/">
+<meta property="og:type" content="website"><meta property="og:locale" content="th_TH"><meta property="og:site_name" content="สรุปเนติบัณฑิต">
+<meta property="og:title" content="สรุปเนติบัณฑิต เว็บแอปเตรียมสอบเนติ 4 ขา ใช้ฟรี"><meta property="og:description" content="เว็บแอปเตรียมสอบเนติบัณฑิต เก็บคำบรรยาย ทำสรุป จดบนไฟล์ ทบทวนการ์ด ฝึกเขียนตอบ และวางแผนอ่าน ครบแพ่ง อาญา วิ.แพ่ง วิ.อาญา ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์"><meta property="og:url" content="https://boss5104.github.io/natibyboss/">
+<meta property="og:image" content="https://boss5104.github.io/natibyboss/share/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://boss5104.github.io/natibyboss/#site","url":"https://boss5104.github.io/natibyboss/","name":"สรุปเนติบัณฑิต","alternateName":["สรุปเนติ","natibyboss"],"inLanguage":"th"},{"@type":"WebApplication","name":"สรุปเนติบัณฑิต","url":"https://boss5104.github.io/natibyboss/","description":"เว็บแอปเตรียมสอบเนติบัณฑิต เก็บคำบรรยาย ทำสรุป จดบนไฟล์ ทบทวนการ์ด ฝึกเขียนตอบ และวางแผนอ่าน ครบแพ่ง อาญา วิ.แพ่ง วิ.อาญา ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์","applicationCategory":"EducationalApplication","operatingSystem":"iOS, iPadOS, Android, Windows, macOS","inLanguage":"th","image":"https://boss5104.github.io/natibyboss/share/og.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"THB"}}]}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,7 +22,7 @@
 <script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.natiInstall=e;});</script>
 <script>(function(){try{var t=JSON.parse(localStorage.getItem("nati.theme"));if(t==="light"||t==="dark"||t==="sepia"||t==="slate")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <script>(function(){try{var u=new URL(location.href),k=["_u","_r"].filter(function(x){return u.searchParams.has(x)});if(k.length){k.forEach(function(x){u.searchParams.delete(x)});history.replaceState(null,"",u)}var s=sessionStorage.getItem("nati.snap");if(s){sessionStorage.removeItem("nati.snap");s=JSON.parse(s);if(Date.now()-s.at<30000){window.natiSnap=s;if(s.h){document.documentElement.classList.add("upd");var c=document.createElement("style");c.id="updVt";c.textContent="@view-transition{navigation:auto}::view-transition-group(root){animation:none}::view-transition-old(root){animation:updHold 3s both;z-index:2;mix-blend-mode:normal}::view-transition-new(root){animation:none;mix-blend-mode:normal}@keyframes updHold{from,to{opacity:1}}";document.head.appendChild(c);addEventListener("pagereveal",function(e){window.natiVt=e.viewTransition})}}}}catch(e){}})();</script>
-<title>สรุปเนติบัณฑิต</title>
+<title>สรุปเนติบัณฑิต เว็บแอปเตรียมสอบเนติ 4 ขา ใช้ฟรี</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -2219,6 +2225,9 @@ body.guest .app,body.guest .bottom-nav,body.guest .to-top{display:none!important
 @keyframes auSp{to{transform:rotate(1turn)}}
 .au-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;padding-top:14px;color:var(--faint);font-size:13px}
 .au-foot .au-link{color:var(--muted);font-weight:500}
+.au-know{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin-top:18px;font-size:14px}.au-know b{flex:0 0 100%;text-align:center;color:var(--muted);font-weight:500}.au-know a{padding:5px 0}
+.inv{display:grid;justify-items:center;gap:4px;text-align:center}.inv img{padding:10px;border-radius:16px;background:#fff;border:1px solid var(--border)}.inv p{margin:0;color:var(--muted)}.inv code{font-size:13px;overflow-wrap:anywhere;user-select:all}
+.inv-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:18px}.inv-b .btn{justify-content:center}
 @media (max-width:1100px){.auth .sc-o.gavel{display:none}}
 @media (max-width:1180px){.auth{--pw:440px}.au-panel{padding:28px 32px 16px}}
 @media (max-width:960px){
@@ -2662,6 +2671,7 @@ button,a,label,select,input,.dropzone{touch-action:manipulation}
 <body>
 <script>try{if(!localStorage.getItem('nati.auth')&&!sessionStorage.getItem('nati.auth'))document.body.className='guest';}catch(e){document.body.className='guest';}</script>
 <div id="auth" class="auth"></div>
+<noscript><main style="max-width:640px;margin:0 auto;padding:32px 20px"><h1>สรุปเนติบัณฑิต</h1><p>เว็บแอปเตรียมสอบเนติบัณฑิต 4 ขา ต้องเปิด JavaScript จึงจะใช้งานได้ หน้าที่อ่านได้เลย:</p><ul><li><a href="about/">เว็บนี้ทำอะไรได้</a></li><li><a href="times/">ระยะเวลาและอายุความที่ต้องจำ</a></li><li><a href="compare/">เรื่องที่มักสับสนในกฎหมาย</a></li><li><a href="exam/">ผังข้อสอบเนติบัณฑิต 4 ขา</a></li></ul></main></noscript>
 
 <div class="topline" id="topline"></div>
 <div class="read-prog hidden" id="readProg"></div>
@@ -2754,7 +2764,7 @@ button,a,label,select,input,.dropzone{touch-action:manipulation}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเปลี่ยนเป็นเวอร์ชันใหม่เองเมื่อว่าง (Upd) · แก้เลขนี้พร้อมเพิ่มรายการใน RELEASES เมื่อมีของใหม่ให้ผู้ใช้เห็น
-const STATIC_VERSION = '4.5.3';
+const STATIC_VERSION = '4.6.1';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 4;
@@ -3552,11 +3562,14 @@ const Upd = {
 
 /** สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน: [ไอคอน, หัวข้อ, รายละเอียด, หน้าที่เปิดไป, 1 = เห็นเฉพาะผู้ดูแล] */
 const RELEASES = [
-  ['4.5.3', [
+  ['4.6.1', [
     ['exam', 'แยกธงคำตอบได้ครบขึ้น', 'ไฟล์ข้อสอบที่ขึ้นหน้าใหม่ทุกข้อ ธงคำตอบไม่ปนไปอยู่ในโจทย์อีก และข้อ 1 ที่อยู่ใต้หัวกระดาษไม่หาย ชุดที่นำเข้าไปแล้วให้อัปโหลดใหม่', 'practice', 1],
     ['refresh', 'แก้ไขแล้วไม่หาย', 'ชื่อไฟล์หรือวิชาที่แก้ในเครื่องที่นาฬิกาเดินช้าไม่ถูกทิ้งตอนซิงค์ และปุ่มซิงค์ตอนนี้บอกตรง ๆ เมื่อซิงค์ไม่สำเร็จ', 'settings'],
     ['lock', 'เปิดไฟล์ปลอดภัยขึ้น', 'ปิดช่องโหว่ของตัวอ่าน PDF และอัปเดตตัวกรองเนื้อหาที่แสดงในสรุป', ''],
     ['database', 'วาง Code.gs 2.9.1', 'แก้ข้อมูลใน Google Sheet แล้วมีผลทันที หน้าข่าวไม่ว่างค้างเมื่อเว็บต้นทางล่มชั่วคราว และไม่ส่งลิงก์ Drive ของผู้ดูแลให้ผู้ใช้', 'admin', 1]]],
+  ['4.6.0', [
+    ['share', 'ชวนเพื่อนใช้', 'มี QR ลิงก์ และรูปพร้อม QR สำหรับส่งใน LINE หรือ Facebook กดได้จากเมนูด้านข้างหรือรูปโปรไฟล์', ''],
+    ['globe', 'อ่านบางหน้าได้โดยไม่ต้องสมัคร', 'อายุความที่ต้องจำ เรื่องที่มักสับสน และผังข้อสอบ 4 ขา เปิดเป็นหน้าสาธารณะ ส่งลิงก์ให้เพื่อนอ่านได้เลย', '']]],
   ['4.5.2', [
     ['trash', 'ลบผลที่ฝึกล่าสุดได้', 'ลบทีละข้อหรือลบทุกข้อที่แสดงอยู่ กดเลิกทำได้ ข้อที่ลบหายจากทุกเครื่อง และไม่ถูกนับในเรื่องที่อ่อนอีก', 'practice']]],
   ['4.5.1', [
@@ -6772,6 +6785,20 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); Inst.got(e); 
 addEventListener('appinstalled', () => Inst.finished());
 matchMedia('(display-mode: standalone)').addEventListener('change', () => { if (isStandalone()) Inst.hide(); });
 
+/** ชวนเพื่อนใช้: QR ลิงก์ และปุ่มส่งต่อ · share/qr.svg เป็นลิงก์ของ Site.NEW ถ้าเว็บอยู่ที่อื่นจะไม่แสดง QR */
+const Invite = {
+  text: 'เว็บแอปเตรียมสอบเนติบัณฑิต 4 ขา ใช้ฟรี',
+  /** ลิงก์ที่คนรับเปิดแล้วสมัครได้เลย (ยังไม่ได้ใส่ URL ใน config.js ต้องพ่วงที่อยู่ระบบไปด้วย) */
+  url: () => Site.url() + ((window.NATI_CONFIG || {}).accountApi || !CENTER_URL ? '' : '#join?api=' + encodeURIComponent(CENTER_URL)),
+  open() {
+    const u = this.url(), e = encodeURIComponent(u), qr = /\.github\.io\/natibyboss\/$/.test(u);
+    openModal(`<div class="inv">${qr ? '<img src="share/qr.svg" alt="QR ของเว็บนี้" width="188" height="188">' : ''}<h3 style="margin:12px 0 0">ชวนเพื่อนใช้</h3><p>${qr ? 'ให้เพื่อนสแกน หรือส่งลิงก์' : 'ส่งลิงก์นี้ให้เพื่อน'}</p><code>${esc(u)}</code></div>
+      <div class="inv-b">${navigator.share ? `<button class="btn primary" data-act="invite-share">${ic('share')} ส่งต่อ</button>` : ''}<a class="btn" href="https://social-plugins.line.me/lineit/share?url=${e}&amp;text=${encodeURIComponent(this.text)}" target="_blank" rel="noopener">LINE</a><a class="btn" href="https://www.facebook.com/sharer/sharer.php?u=${e}" target="_blank" rel="noopener">Facebook</a><button class="btn" data-act="invite-copy">${ic('copy')} คัดลอกลิงก์</button>${qr ? `<a class="btn" href="share/poster.jpg" download="สรุปเนติบัณฑิต.jpg">${ic('download')} รูปพร้อม QR</a>` : ''}</div>
+      <div class="modal-actions"><button class="btn" data-act="modal-close">ปิด</button></div>`);
+  },
+  async share() { try { await navigator.share({ title: 'สรุปเนติบัณฑิต', text: this.text, url: this.url() }); } catch (e) { if (e.name !== 'AbortError') toast('ส่งต่อไม่สำเร็จ ลองคัดลอกลิงก์แทน', 'err'); } }
+};
+
 /** เครดิตท้ายหน้า: ผู้ดูแลแก้ชื่อได้ใน จัดการระบบ → ตั้งค่าระบบ */
 const CREDIT = "boss'54";
 const Credit = {
@@ -6979,6 +7006,7 @@ function renderSidebar() {
     nav('board', 'chat', 'กระดานถาม-ตอบ', bd || null, 'warn') +
     nav('chat', 'mail', 'ข้อความส่วนตัว', P.dm || null, 'warn') +
     nav('ideas', 'bulb', 'เสนอแนะ', idN || null, 'warn') +
+    `<button class="nav-item" data-act="invite" title="ชวนเพื่อนใช้">${ic('share')}<span>ชวนเพื่อนใช้</span></button>` +
     (isAdmin() ? nav('admin', 'shield', 'จัดการระบบ', CM.fresh().length + (CM.storageLevel() ? 1 : 0) || null, 'warn') : ''));
   html += grp('prep', 'เตรียมสอบ',
     nav('plan', 'target', 'แผนเตรียมสอบ') +
@@ -13500,6 +13528,9 @@ document.addEventListener('click', async e => {
     case 'gn-share': if (gnResult) { try { await navigator.share({ files: [gnResult.file], title: gnResult.file.name }); } catch (err) { if (err.name !== 'AbortError') toast('แชร์ไม่สำเร็จ ลองดาวน์โหลดแทน', 'err'); } } break;
     case 'goal-save': { const v = Math.max(5, Math.min(600, Number(($('#goalMin') || {}).value) || 60)); Study.d.goal = v; Study.save(); toast(`ตั้งเป้าวันละ ${v} นาทีแล้ว`, 'ok'); render(); break; }
     case 'notif': if (window.Notification) { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'เปิดการแจ้งเตือนแล้ว' : 'ไม่ได้รับอนุญาตให้แจ้งเตือน', r === 'granted' ? 'ok' : 'err'); render(); } break;
+    case 'invite': closeSidebar(); Invite.open(); break;
+    case 'invite-share': Invite.share(); break;
+    case 'invite-copy': copyText(Invite.url()); break;
     case 'install': closeSidebar(); Inst.go(); break;
     case 'install-no': LS.set('nati.inst', Object.assign(Inst.mem(), { no: Date.now() })); { const x = el.closest('[data-ins]'); if (x) x.remove(); } break;
     case 'install-copy': copyText(Inst.url()); break;
@@ -13963,7 +13994,7 @@ const Auth = {
     const last = (LS.get('nati.accts', []) || [])[0];
     this.f = { login: why ? why.login : last ? last.login : '', remember: true };
     if (why) this.err = why.code === 'NO_SESSION' ? 'กรุณาเข้าสู่ระบบอีกครั้ง (รหัสผ่านถูกเปลี่ยน หรือมีการสั่งออกจากระบบ)' : why.msg;
-    this.paint(); document.title = 'เข้าสู่ระบบ · สรุปเนติบัณฑิต';
+    this.paint(); document.title = 'สรุปเนติบัณฑิต เว็บแอปเตรียมสอบเนติ 4 ขา ใช้ฟรี'; // Google เห็นหน้านี้เป็นหน้าแรกของเว็บ จึงใช้ชื่อเดียวกับ <title>
     if (CENTER_URL) this.check();
     this.sweep(); this.boss();
   },
@@ -14045,7 +14076,8 @@ const Auth = {
       <div class="au-wrap"><section class="au-side"><div class="au-brand"><img src="icons/logo.webp?v=3" alt="" width="56" height="56"><div><b>สรุปเนติบัณฑิต</b><small>คลังคำบรรยายและสรุป</small></div></div>
         <h1>เตรียมสอบเนติฯ อย่างเป็น<em>ระบบ</em></h1><p class="au-lead">พื้นที่อ่านหนังสือส่วนตัวของคุณ ทุกไฟล์ ทุกโน้ต ทุกความคืบหน้า<br>อยู่ครบไม่ว่าจะเปิดจากเครื่องไหน</p></section>
       <section class="au-panel"><div class="au-card"></div>${Inst.can() ? `<button type="button" class="au-ins" data-act="install" data-ins>${ic('download')} ติดตั้งแอปลงเครื่องนี้</button>` : ''}
-      <footer class="au-foot"><button type="button" class="au-link" data-au="line">ติดต่อผู้ดูแล LINE: ${ADMIN_LINE}</button><span>v${esc(CLIENT_VERSION)}</span><span class="au-cr">${Credit.html()}</span></footer></section></div>`;
+      <nav class="au-know" aria-label="อ่านได้เลย ไม่ต้องสมัคร"><b>อ่านได้เลย ไม่ต้องสมัคร</b><a href="about/">เว็บนี้ทำอะไรได้</a><a href="times/">อายุความที่ต้องจำ</a><a href="compare/">เรื่องที่มักสับสน</a><a href="exam/">ผังข้อสอบ 4 ขา</a></nav>
+      <footer class="au-foot"><button type="button" class="au-link" data-act="invite">ชวนเพื่อนใช้</button><button type="button" class="au-link" data-au="line">ติดต่อผู้ดูแล LINE: ${ADMIN_LINE}</button><span>v${esc(CLIENT_VERSION)}</span><span class="au-cr">${Credit.html()}</span></footer></section></div>`;
       c = $('#auth .au-card');
     }
     c.className = `au-card v-${this.v}${still ? ' still' : ''}`; c.dataset.v = this.v; c.innerHTML = this.card(); if (!still) { void c.offsetWidth; }
@@ -14742,6 +14774,7 @@ const CM = {
       <button class="m-item" data-act="go" data-r="account"><span class="ic-box">${ic('user')}</span><span>บัญชีของฉัน<small>ชื่อ รหัสผ่าน คำถามกู้รหัส</small></span></button>
       ${isAdmin() ? `<button class="m-item" data-act="go" data-r="admin"><span class="ic-box">${ic('shield')}</span><span>จัดการระบบ<small>ผู้ใช้ พื้นที่ และการตั้งค่า</small></span></button>` : ''}
       <button class="m-item" data-act="go" data-r="ideas"><span class="ic-box">${ic('bulb')}</span><span>เสนอแนะ<small>อยากให้ทำอะไรเพิ่มเติม</small></span></button>
+      <button class="m-item" data-act="invite"><span class="ic-box">${ic('share')}</span><span>ชวนเพื่อนใช้<small>QR และลิงก์สำหรับส่งต่อ</small></span></button>
       <button class="m-item" data-act="go" data-r="whatsnew"><span class="ic-box">${ic('star')}</span><span>มีอะไรใหม่<small>เวอร์ชัน ${esc(verOf(CLIENT_VERSION))}</small></span></button>
       <button class="m-item only-mobile-i" data-act="sync-now"><span class="ic-box">${ic('refresh')}</span><span>ซิงค์ข้อมูลตอนนี้<small>ดึงและส่งข้อมูลล่าสุด</small></span></button>
       <div class="me-th" role="group" aria-label="โหมดการแสดงผล">${th.map(t => `<button data-theme-opt="${t[0]}" class="${cur === t[0] ? 'active' : ''}" title="${t[1]}"><i style="background:${t[2]}"></i><span>${t[1]}</span></button>`).join('')}</div>

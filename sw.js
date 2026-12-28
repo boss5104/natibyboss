@@ -3,9 +3,10 @@
  * - ไลบรารี/ฟอนต์จาก CDN: ใช้สำเนาในเครื่องก่อน (URL มีเลขเวอร์ชันอยู่แล้ว) → เปิดเร็วขึ้นมาก
  *   ยกเว้นตอนเปลี่ยนเป็นเวอร์ชันใหม่ (?_u=) ใช้หน้าที่โหลดเตรียมไว้แล้วใน nati-next จึงเปลี่ยนได้ทันที
  * - config.js: เครือข่ายก่อน ออฟไลน์จึงใช้สำเนา (release.json ไม่เก็บสำเนา)
+ * - หน้าความรู้สาธารณะ (about/ times/ compare/ exam/): เครือข่ายก่อน แยกสำเนาจากตัวแอป ออฟไลน์และไม่เคยเปิดให้กลับไปที่แอป
  * - คำขอไปยัง Apps Script (Google Sheet) ไม่ผ่านแคช
  * - เปลี่ยนชื่อลิงก์เป็น /natibyboss/ แล้ว: เครื่องที่ติดตั้งหรือเคยเปิดลิงก์เดิมจะได้ไฟล์จากที่ใหม่แทนหน้า 404 จึงใช้ต่อได้เหมือนเดิม */
-const CACHE = 'nati-v19', NEXT = 'nati-next';
+const CACHE = 'nati-v20', NEXT = 'nati-next';
 const HERE = new URL('./', location).pathname, MOVED = '/natibyboss/';
 const get = async req => {
   const res = await fetch(req); if (res.status !== 404 || HERE === MOVED) return res;
@@ -29,6 +30,14 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (req.mode === 'navigate' && url.origin === location.origin && url.pathname !== HERE && url.pathname !== HERE + 'index.html') {
+    const key = url.origin + url.pathname; // ห้ามเก็บทับ './' ซึ่งเป็นสำเนาของตัวแอป
+    e.respondWith(get(req).then(res => {
+      if (res.ok && !res.redirected) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
+      return res;
+    }).catch(() => caches.open(CACHE).then(c => c.match(key)).then(r => r || Response.redirect(HERE))));
+    return;
+  }
   if (req.mode === 'navigate' && url.origin === location.origin) {
     const net = () => get(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); }
