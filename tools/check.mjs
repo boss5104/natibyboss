@@ -2,6 +2,7 @@
 // ไม่ต้องติดตั้งแพ็กเกจใด ๆ
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { build, posts, reader, timetables } from './nati_sync.mjs';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const bad = [];
@@ -41,6 +42,27 @@ test('แยกโจทย์กับธงคำตอบ', () => {
     return it.length === 5 && it.every((x, i) => x.no === i + 1 && /วินิจฉัย/.test(x.q) && !/วางหลัก/.test(x.q) && /วางหลัก/.test(x.a)) ? '' : `${k} ได้ ${it.map(x => `ข้อ ${x.no} โจทย์ ${x.q.length} ธง ${x.a.length}`).join(', ') || 'ไม่พบข้อ'}`;
   }).filter(Boolean).join(' · ');
 });
+
+// 5. ข้อมูลจากเว็บเนติฯ: วันสอบต้องมาจากประกาศฉบับล่าสุด ไม่ใช่วันก่อนเลื่อน
+test('วันสอบจากประกาศของเนติฯ', () => {
+  const R = reader(html), now = new Date('2026-12-30T05:00:00Z'), T = 'ความรู้ชั้นเนติบัณฑิต ภาค 2 สมัยที่ 79', out = [];
+  const moved = { title: `ประกาศ เรื่อง กำหนดวันสอบข้อเขียน${T}`, link: 'https://thethaibar.or.th/b.pdf', date: '2026-11-27', text: // ช่องไฟแตกแบบเดียวกับ PDF จริง
+    `เรื่อง กำหนดวันสอบข้อเขียน${T} ปีการศึกษา 2569\nจึงกำหนดวันสอบข้อเขียนใหม่ ดังนี้\n1. กลุ ่ ม วิ ช ากฎหมายวิธ ี พิ จารณาความแพ่ ง จากเดิ ม วั น อาทิ ต ย์ ท ี ่ 28 มี นาคม 2570\nเลื่อนสอบเป็นวันเสาร์ที่ 10 เมษายน 2570 เวลา 14.00 – 18.00 นาฬิกา\n2. กลุ่ม วิชากฎหมายวิธีพิจารณาความอาญา จากเดิ ม วั น อาทิ ต ย์ ท ี ่ 4 เมษายน 2570\nเลื่อนสอบเป็นวันอาทิตย์ท่ี 11 เมษายน 2570 เวลา 14.00 – 18.00 นาฬิกา\nประกาศ ณ วันที่ 27 พฤศจิกายน 2569` };
+  const wait = { title: `ประกาศ เรื่อง เลื่อนการสอบข้อเขียน${T}`, link: 'https://thethaibar.or.th/a.pdf', date: '2026-11-26', text: `เรื่อง เลื่อนการสอบข้อเขียน${T}\nตามที่กำหนดจัดสอบ ในวันอาทิตย์ที่ 28 มีนาคม 2570 (กลุ่มวิชากฎหมายวิธีพิจารณาความแพ่ง) และวันอาทิตย์ที่ 4 เมษายน 2570 (กลุ่มวิชากฎหมายวิธีพิจารณาความอาญา) นั้น\nจึงขอเลื่อนวันสอบออกไปก่อน และจะประกาศวันสอบใหม่ให้ทราบอีกครั้ง` };
+  const is = (name, docs, want) => { const e = build(R, { docs, now }).exams[0] || {}, got = [e.state, ...(e.items || []).map(x => [x.leg, x.date, x.time, x.old].join(' '))].join(' | '); if (got !== want) out.push(`${name}: ได้ ${got}`); };
+  is('ฉบับใหม่ชนะ', [wait, moved], 'set | civpro 2027-04-10 14.00–18.00 28 มี.ค. 2570 | crimpro 2027-04-11 14.00–18.00 4 เม.ย. 2570');
+  is('เลื่อนแต่ยังไม่มีวันใหม่', [wait], 'postponed');
+  is('ฉบับล่าสุดอ่านไม่ได้', [{ ...moved, text: '' }, wait], 'unread');
+  const scan = build(R, { now, docs: [{ title: 'งดการบรรยาย', link: 'https://thethaibar.or.th/c.pdf', scan: 1, text: 'เรื่อง งดการบรรยาย\n1. วันพุธที่ 10 ธันวาคม 2569 (อ่านเลขผิด)\n2. วันศุกร์ที่ 1 มกราคม 2570 (วันขึ้นปีใหม่)' }] });
+  if (scan.off.map(x => x.from).join() !== '2027-01-01') out.push('ไฟล์สแกน: ต้องทิ้งวันที่ที่ไม่ตรงวันในสัปดาห์ ได้ ' + scan.off.map(x => x.from).join());
+  return out.join(' · ');
+});
+test('อ่านโครงหน้าเว็บเนติฯ', () => {
+  const p = posts('<li class="wp-block-post x"><time datetime="2026-11-27T09:00:00+07:00">x</time><h4 class="wp-block-post-title"><a href="https://thethaibar.or.th/a.pdf">ประกาศ &#8211; ก</a></h4></li><li class="wp-block-post y"><h4 class="wp-block-post-title"><a href="javascript:alert(1)">ข</a></h4></li>');
+  const t = timetables('<li>ตารางการบรรยาย (ภาคค่ำ) <a class="p" href="https://thethaibar.or.th/e.pdf">ดาวน์โหลด</a></li><li>ตารางการบรรยาย <a href="https://example.com/x.pdf">ดู</a></li>');
+  return p.length === 1 && p[0].title === 'ประกาศ – ก' && p[0].date === '2026-11-27' && t.length === 1 && t[0].title === 'ตารางการบรรยาย (ภาคค่ำ)' ? '' : JSON.stringify([p, t]);
+});
+test('data/nati.json', () => { const d = JSON.parse(read('data/nati.json')); JSON.parse(read('data/nati-known.json')); return d.v === 1 && d.exams.length && d.tables.length && d.news.every(x => /^https:\/\//.test(x.link)) ? '' : 'ข้อมูลไม่ครบ'; });
 
 if (bad.length) { console.error('\nไม่ผ่าน ' + bad.length + ' ข้อ\n- ' + bad.join('\n- ')); process.exit(1); }
 console.log('\nผ่านทั้งหมด');
