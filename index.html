@@ -394,12 +394,28 @@ a.exl:hover{background:var(--surface-2)}
 .news-search{display:flex;gap:8px;flex-wrap:wrap}
 .tt-day{margin:14px 0 0;padding:0;list-style:none}.tt-day li{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:4px 14px;padding:11px 0;border-top:1px solid var(--border)}.tt-day time{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}.tt-day .badge{align-self:start}.tt-day b{display:block;font-weight:600;line-height:1.5}.tt-day small{display:block;font-size:13.5px;color:var(--muted);line-height:1.6}.tt-day .on b{color:var(--primary)}.tt-day .end{opacity:.62}
 .tt-h{margin:14px 0 0;font-weight:600}.tt-img{display:block;margin-top:14px;border:1px solid var(--border);border-radius:13px;overflow:hidden;background:#fff}.tt-img img{display:block;width:100%}.tt-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-@media(max-width:560px){.tt-day li{grid-template-columns:minmax(0,1fr) auto}.tt-day time{grid-column:1/-1}.cdn-n{width:100%}.cdn-n span{flex:1;min-width:0}}
-.cdn{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;justify-content:space-between}
-.cdn-t{flex:1 1 260px;min-width:0}.cdn-t h2{margin:2px 0 4px;font-size:21px;line-height:1.4}.cdn-t p{margin:0;color:var(--muted)}
-.cdn-n{display:flex;gap:8px}.cdn-n span{min-width:62px;padding:9px 8px 7px;border-radius:13px;background:var(--gold-soft);text-align:center}
-.cdn-n b{display:block;font-family:var(--font-display);font-size:29px;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}.cdn-n small{font-size:12px;color:var(--muted)}
-.cdn-d{flex-basis:100%;margin:0;padding:12px 0 0;border-top:1px solid var(--border);list-style:none;display:grid;gap:6px}.cdn-d li{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between}
+@media(max-width:560px){.tt-day li{grid-template-columns:minmax(0,1fr) auto}.tt-day time{grid-column:1/-1}}
+/* นับถอยหลังวันสอบรายขา: ขนาดตัวเลขตามความกว้างของการ์ด (cqi) ข้อความจึงอยู่บรรทัดเดียวทุกจอ */
+.cdx{margin-top:16px}.cdx-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;margin:0 2px 10px}.cdx-h h2{margin:0;font-size:19px;line-height:1.45}.cdx-h h2 span{display:inline-block}.cdx-h small{font-size:13px;color:var(--muted)}
+.cdx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.cdx-c{container-type:inline-size;min-width:0;border-radius:20px;border:1px solid var(--border);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,var(--surface)),var(--surface) 62%);box-shadow:var(--shadow);overflow:hidden}
+.cdx-b{padding:clamp(16px,5.4cqi,24px)}
+.cdx-t{display:flex;align-items:center;justify-content:space-between;gap:10px}.cdx-t h3{margin:0;font-size:clamp(19px,6.4cqi,24px);line-height:1.4;color:var(--c);white-space:nowrap}.cdx-s{display:block;font-size:13.5px;line-height:1.5;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdn-n{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:clamp(5px,2cqi,9px);margin:14px 0}
+.cdn-n span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;padding:10px 2px 8px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,var(--surface));white-space:nowrap}
+.cdn-n b{font-family:var(--font-display);font-size:clamp(20px,7.6cqi,32px);line-height:1.15;color:var(--text);font-variant-numeric:tabular-nums}.cdn-n small{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cdn-n span:first-child{background:var(--c)}.cdn-n span:first-child b{font-size:clamp(29px,11.5cqi,48px);line-height:1.05}.cdn-n span:first-child :is(b,small){color:var(--surface)}
+.cdx-w{margin:14px 0;font:700 clamp(22px,8cqi,32px)/1.4 var(--font-display);white-space:nowrap}
+.cdx-d{display:grid;gap:3px;margin:0;padding:0;list-style:none}.cdx-d li{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:clamp(14px,4.9cqi,16px);line-height:1.6}.cdx-d svg.ic{flex:none;width:17px;height:17px;color:var(--c)}.cdx-d b{font-weight:600}.cdx-d .old{font-size:13px;color:var(--muted)}
+.cdx-c.end{opacity:.7}.hero h1 .nb{display:inline-block;white-space:nowrap}
+.stats.n3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:760px){.stats.n3{grid-template-columns:minmax(0,1fr)}}
+/* ตารางการบรรยาย */
+.ttd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;margin-top:16px;align-items:start}.ttd > .card{margin:0;min-width:0}.ttd .now{border-top:3px solid var(--primary)}.ttd .soon{border-top:3px solid var(--gold-line)}
+.ttd-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.ttd-h h2{margin:0;font-size:21px;line-height:1.4}.ttd-h p{margin:0;color:var(--muted)}.ttd-h .badge{margin-left:auto}
+.ttd-x{margin:14px 0 0;padding:14px 16px;border-radius:13px;background:var(--surface-2);line-height:1.6}.ttd-x b{display:block}.ttd-x span{color:var(--muted)}.ttd-x .nb,.tt-day .nb{display:inline-block}.ttd .tt-day li{grid-template-columns:minmax(0,1fr) auto}.ttd .tt-day time{grid-column:1/-1}
+.nt-tb .ext{color:var(--muted);font-weight:400;white-space:nowrap}.nt-tb .ext svg.ic{display:inline;width:13px;height:13px;vertical-align:-2px}.nt-web{margin-bottom:28px}.nt-web .nt-p,.nt-web .nt-p div,.nt-web .nt-p dt,.nt-web .nt-p dd{display:block!important;width:auto;padding:0}.nt-web .nt-p div + div{margin-top:7px}.nt-web .nt-p i{display:inline-block;margin-left:2px}
+.nt-pg .nt-z img{height:auto}
+@media(max-width:380px){body[data-view=schedule] .ph-main{min-width:0}body[data-view=schedule] .page-head h1{font-size:clamp(18px,6vw,23px)}}
 .news-search input{flex:1;min-width:200px}
 
 /* ---------- ตัวอ่านไฟล์ + เครื่องมือจด ---------- */
@@ -921,7 +937,7 @@ body:not([data-view=account]) .page-head::after{content:"";position:absolute;lef
 body[data-view=news],body[data-view=notices],body[data-view=notice]{--art:url(icons/3d/horn.webp)}
 body[data-view=digest]{--art:url(icons/3d/openf.webp)}body[data-view=ask],body[data-view=ideas]{--art:url(icons/3d/bulb.webp)}body[data-view=whatsnew]{--art:url(icons/3d/trophy.webp)}
 body[data-view=lectures]{--art:url(icons/3d/phones.webp)}body[data-view=summaries]{--art:url(icons/3d/stack.webp)}
-body[data-view=review]{--art:url(icons/3d/cards.webp)}body[data-view=plan]{--art:url(icons/3d/calendar.webp)}
+body[data-view=review]{--art:url(icons/3d/cards.webp)}body[data-view=plan],body[data-view=schedule]{--art:url(icons/3d/calendar.webp)}
 body[data-view=practice]{--art:url(icons/3d/pen.webp)}body[data-view=quick]{--art:url(icons/3d/bolt.webp)}
 body[data-view=upload]{--art:url(icons/3d/upload.webp)}body[data-view=checklist]{--art:url(icons/3d/check.webp)}
 body[data-view=exam]{--art:url(icons/3d/target.webp)}body[data-view=settings]{--art:url(icons/3d/gear.webp)}
@@ -1427,7 +1443,7 @@ body.zen .zen-exit{display:inline-flex}
   .hero{min-height:0;padding:24px 22px 24px;border-radius:24px}
   .hero-main{width:100%}
   .hero-top{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:176px;max-width:calc(100% - 176px)}
-  .hero h1{font-size:clamp(21px,6vw,36px)}
+  .hero h1{font-size:clamp(17px,5vw,36px)}
   .hero .eyebrow .hi{display:none}
   .hero .sc{--cs:calc(100% - 108px);--sw:180px;--sb:auto}
   .hero .sl{top:16px}
@@ -2773,7 +2789,7 @@ button,a,label,select,input,.dropzone{touch-action:manipulation}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเปลี่ยนเป็นเวอร์ชันใหม่เองเมื่อว่าง (Upd) · แก้เลขนี้พร้อมเพิ่มรายการใน RELEASES เมื่อมีของใหม่ให้ผู้ใช้เห็น
-const STATIC_VERSION = '4.7.0';
+const STATIC_VERSION = '4.8.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 4;
@@ -3453,7 +3469,7 @@ const verOf = v => String(v || '').split('+')[0];
 const Upd = {
   ready: '', at: 0, full: 0, chk: false, going: false, told: '', last: Date.now(), hid: document.hidden ? Date.now() : 0, back: 0,
   // หน้าที่เปลี่ยนให้ได้แม้เปิดอยู่ตรงหน้า ถ้าไม่ได้แตะจอสักพัก: เป็นหน้ารายการ ไม่มีสิ่งที่พิมพ์หรืออ่านค้าง
-  CALM: new Set(['home', 'news', 'lectures', 'summaries', 'leg', 'plan', 'checklist', 'exam', 'quick', 'notices', 'board', 'ideas', 'review', 'whatsnew']),
+  CALM: new Set(['home', 'news', 'lectures', 'summaries', 'leg', 'plan', 'checklist', 'exam', 'quick', 'notices', 'schedule', 'board', 'ideas', 'review', 'whatsnew']),
   // ตัวกรองและคำค้นของแต่ละหน้าที่อยู่ในหน่วยความจำ
   STATE: { SL: () => [SL, 'leg,style,q,starred,unread,allTerms'], LC: () => [LC, 'q,in,subj,only,n'], CL: () => [CL, 'leg,onlyMissing'], EX: () => [EX, 'leg'], QK: () => [QK, 'tab,leg,hide,q'], PLAN: () => [PLAN, 'leg'], News: () => [News, 'tab'], REV: () => [REV, 'scope'], Ask: () => [Ask, 'open,q'], bd: () => [CM.bd, 'q,cat,sort'], nt: () => [CM.nt, 'q,cat'], Admin: () => [Admin, 'q,f,g'], S: () => [S, 'back'] },
   base() { return location.origin + location.pathname.replace(/[^/]*$/, ''); },
@@ -3571,9 +3587,13 @@ const Upd = {
 
 /** สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน: [ไอคอน, หัวข้อ, รายละเอียด, หน้าที่เปิดไป, 1 = เห็นเฉพาะผู้ดูแล] */
 const RELEASES = [
+  ['4.8.0', [
+    ['exam', 'นับถอยหลังแยกขาในหน้าภาพรวม', 'บอกว่าสอบขาอะไร วันไหน กี่โมง และเหลือเวลาอีกเท่าไร แยกทีละขา', 'home'],
+    ['book', 'เมนูตารางการบรรยาย', 'ดูคาบของวันนี้และของพรุ่งนี้ล่วงหน้า 1 วัน ทั้งภาคปกติและภาคค่ำ พอขึ้นวันใหม่ตารางเลื่อนให้เอง วันงดบรรยายบอกเหตุผลและวันบรรยายครั้งต่อไป', 'schedule'],
+    ['megaphone', 'ประกาศเนติฯ ลงให้เอง', 'หน้าอัปเดตประกาศมีรายการประกาศจากเว็บเนติฯ กดแล้วเห็นภาพหนังสือประกาศทุกหน้า', 'notices']]],
   ['4.7.0', [
     ['exam', 'วันสอบและนับถอยหลังมาเอง', 'ดึงวันสอบจากประกาศของเนติฯ แล้วนับถอยหลังให้เป็นวัน ชั่วโมง นาที เมื่อมีการเลื่อนสอบ วันจะเปลี่ยนตามประกาศฉบับใหม่ ถ้าตั้งวันเองไว้ จะใช้วันที่คุณตั้ง', 'news'],
-    ['book', 'ตารางบรรยายภาคปกติและภาคค่ำ', 'ดูรายวันพร้อมชื่ออาจารย์ คาบที่กำลังบรรยาย และวันงดบรรยาย', 'news'],
+    ['book', 'ตารางบรรยายภาคปกติและภาคค่ำ', 'ดูรายวันพร้อมชื่ออาจารย์ คาบที่กำลังบรรยาย และวันงดบรรยาย', 'schedule'],
     ['calendar', 'กำหนดการที่ยังไม่ปิด', 'วันสุดท้ายของการสมัครสอบและลงทะเบียน พร้อมจำนวนวันที่เหลือและลิงก์ไปประกาศฉบับจริง', 'news']]],
   ['4.6.1', [
     ['exam', 'แยกธงคำตอบได้ครบขึ้น', 'ไฟล์ข้อสอบที่ขึ้นหน้าใหม่ทุกข้อ ธงคำตอบไม่ปนไปอยู่ในโจทย์อีก และข้อ 1 ที่อยู่ใต้หัวกระดาษไม่หาย ชุดที่นำเข้าไปแล้วให้อัปโหลดใหม่', 'practice', 1],
@@ -6923,7 +6943,8 @@ function render(opts) {
   else if (Viewer.pages.length || document.body.classList.contains('vw-mode')) Viewer.close();
   if (S.route.name === 'summary') loadSummaryContent(S.route.a);
   if (S.route.name === 'settings') paintBackups();
-  if (['news', 'home'].includes(S.route.name) && !soft) Ile.load();
+  if (['news', 'home', 'schedule', 'notices', 'notice'].includes(S.route.name) && !soft) Ile.load();
+  if (S.route.name === 'notices') Ile.ntPaint();
   if (S.route.name === 'news' && !soft) {
     if (News.stale() || (!News.st.fetchedAt && !News.err)) News.load();
     News.st.seen = Date.now(); News.save(); setTimeout(renderSidebar, 4000);
@@ -7006,6 +7027,7 @@ function renderSidebar() {
   const newsN = News.unseen(), dgN = digestTodo().length;
   let html = grp('main', 'เมนูหลัก',
     nav('home', 'home', 'ภาพรวม') +
+    nav('schedule', 'calendar', 'ตารางการบรรยาย') +
     nav('news', 'globe', 'ข่าวจากเว็บเนติฯ', newsN || null, 'warn') +
     nav('digest', 'sparkles', 'สรุปเนื้อหา', dgN ? 'ค้าง ' + dgN : null, 'warn') +
     nav('ask', 'search', 'ถามจากคำบรรยาย') +
@@ -7085,12 +7107,10 @@ VIEWS.home = () => {
     + (CM.fresh().length ? `<div class="notice info">${ic('users')}<div class="n-body"><b>มีผู้สมัครใหม่ ${CM.fresh().length} คน</b> ${esc(CM.fresh().slice(-3).map(u => u.name).join(', '))} <a href="#admin/users" data-act="go" data-r="admin" data-a="users">ดูผู้ใช้</a></div></div>` : '')
     + (CM.cfg.notice ? `<div class="notice gold">${ic('megaphone')}<div class="n-body">${esc(CM.cfg.notice)}</div></div>` : '');
   const stat = (pic, label, value, sub, attrs, cls) => `<div class="stat ${cls || ''}" ${attrs || ''}>${art(pic, { c: 'stat-3d', w: 66 })}<div style="min-width:0"><div class="stat-label">${label}</div><div class="stat-value">${value}</div>${sub ? `<div class="stat-sub ellipsis">${sub}</div>` : ''}</div></div>`;
-  const exStat = ex
-    ? stat('calendar', esc(ex.label), ex.days > 0 ? `${ex.days}<small>วัน</small>` : ex.days === 0 ? 'วันนี้' : 'ผ่านไปแล้ว', ex.date.toLocaleDateString('th-TH', { dateStyle: 'long' }), ex.web ? 'data-act="go" data-r="news" title="ตามประกาศบนเว็บเนติฯ"' : 'data-act="exam-edit" title="แก้ไขวันสอบ"', ex.days >= 0 && ex.days <= 30 ? 'urgent' : '')
-    : (Ile.exam() || {}).state === 'postponed' ? stat('calendar', 'วันสอบ', '<span style="font-size:16px">เลื่อน รอวันใหม่</span>', '', 'data-act="go" data-r="news"')
-    : stat('calendar', 'นับถอยหลังวันสอบ', '<span style="font-size:16px">ตั้งวันสอบ</span>', '', 'data-act="exam-edit"');
+  const cd = Ile.countdown(), exStat = cd ? '' : stat('calendar', 'นับถอยหลังวันสอบ', '<span style="font-size:16px">ตั้งวันสอบ</span>', '', 'data-act="exam-edit"');
   const todayMin = Study.minutes(), goal = Number(Study.d.goal) || 60, streak = Study.streak(), due = dueCount();
-  const heroTitle = ex && ex.days > 0 ? `อีก <span class="hl-text">${ex.days} วัน</span> ถึง${esc(ex.label)}` : ex && ex.days === 0 ? `วันนี้<span class="hl-text">${esc(ex.label)}</span>` : 'ภาพรวมการเตรียมสอบ';
+  const exLeg = ex && ex.web && LEG[((Ile.exam() || {}).next || {}).leg], exName = exLeg ? `<span class="nb">สอบขา${exLeg.short}</span>` : ex ? (ex.days > 0 ? 'ถึง' : '') + esc(ex.label) : '';
+  const heroTitle = ex && ex.days > 0 ? `<span class="nb">อีก <span class="hl-text">${ex.days} วัน</span></span> ${exName}` : ex && ex.days === 0 ? `วันนี้ <span class="hl-text">${exName}</span>` : 'ภาพรวมการเตรียมสอบ';
   const tip = TIPS[Math.floor(startOfDay() / DAY) % TIPS.length];
   const two = partLegs().map(l => { const p = legProgress(l.id); return { l, k: p.n ? p.done / p.n : 0 }; }), side = i => two[i] ? { h: Scene.weight(LEG3D[two[i].l.id][1], two[i].k, i), n: `${two[i].l.short}<b>${Math.round(two[i].k * 100)}%</b>` } : {};
   const lean = two.length > 1 ? Math.max(-9, Math.min(9, (two[1].k - two[0].k) * 14)) : 0;
@@ -7111,12 +7131,13 @@ VIEWS.home = () => {
       </div>
     </div>
   </section>
+  ${cd}
   <div class="home3">
     <div class="h3-side">${homeUpload()}${homeRead()}</div>
     ${todayCard()}
   </div>
   <div id="cmBody"></div>
-  <div class="stats">
+  <div class="stats${exStat ? '' : ' n3'}">
     ${stat('phones', 'ไฟล์คำบรรยาย', `${cnt(tot.files)}<small>ไฟล์</small>`, `ครบ ${tot.done}/${tot.n} ครั้ง`, `data-act="go" data-r="checklist"`)}
     ${stat('check', 'ครั้งที่ยังขาด', `${cnt(tot.n - tot.done)}<small>ครั้ง</small>`, '', `data-act="go" data-r="checklist"`)}
     ${stat('stack', 'สรุปในคลัง', `${cnt(allSums.length)}<small>เรื่อง</small>`, `ติดดาว ${starred} · ยังไม่อ่าน ${unread}`, `data-act="go" data-r="summaries"`)}
@@ -7362,20 +7383,20 @@ const News = {
 };
 /** ข้อมูลทางการจากเว็บเนติฯ (nati.json สร้างโดย tools/nati_sync.mjs ตามเวลา): วันสอบ กำหนดการ ตารางบรรยาย ประกาศ · ไม่ต้องเชื่อม Google Sheet */
 const Ile = {
-  d: LS.get('nati.web', null), eve: LS.get('nati.webEve', 0) ? 1 : 0, day: '', at: 0,
+  d: LS.get('nati.web', null), nq: '', eve: LS.get('nati.webEve', 0) ? 1 : 0, day: '', at: 0,
   async load(force) {
     if (!force && Date.now() - this.at < 36e5) return; this.at = Date.now();
     try {
       const r = await fetch('nati.json?_=' + Math.floor(Date.now() / 3e5), { cache: 'no-store' }), d = r.ok ? await r.json() : null; if (!d || d.v !== 1 || !Array.isArray(d.exams)) return;
       const same = this.d && JSON.stringify(Object.assign({}, this.d, { at: 0 })) === JSON.stringify(Object.assign({}, d, { at: 0 })); this.d = d; LS.set('nati.web', d);
-      if (same) return; renderSidebar(); if (['news', 'home', 'plan'].includes(S.route.name)) render({ soft: true });
+      if (same) return; renderSidebar(); if (['news', 'home', 'plan', 'schedule'].includes(S.route.name)) render({ soft: true }); else if (S.route.name === 'notices') this.ntPaint(); else if (S.route.name === 'notice' && /^web-/.test(S.route.a)) render();
     } catch (e) { this.at = 0; /* ออฟไลน์: ใช้ชุดที่เก็บไว้ */ }
   },
   /** เวลาไทย ไม่ขึ้นกับเขตเวลาของเครื่อง */
   now() { const d = new Date(Date.now() + 7 * 36e5).toISOString(); return { day: d.slice(0, 10), hm: d.slice(11, 16) }; },
   /** วันสอบของสมัยและภาคที่เลือกอยู่ · start = วันสอบถัดไป (สอบวันแรกเสร็จแล้วนับไปวันที่สอง) */
-  exam() {
-    const e = this.d && this.d.exams.find(x => x.term === Number(S.sel.term) && x.part === Number(S.sel.part)); if (!e) return null;
+  exam(e = this.d && this.d.exams.find(x => x.term === Number(S.sel.term) && x.part === Number(S.sel.part))) {
+    if (!e) return null;
     const t = this.now().day, it = e.items.find(x => x.date >= t) || e.items[0]; return Object.assign({}, e, { start: it ? it.date : '', next: it, label: `สอบข้อเขียน ภาค ${e.part}` });
   },
   news() { return ((this.d && this.d.news) || []).map(x => ({ title: x.title, link: x.link, source: 'เนติบัณฑิตยสภา', ts: x.date ? Date.parse(x.date + 'T09:00:00+07:00') : 0, from: 'thaibar' })); },
@@ -7385,42 +7406,107 @@ const Ile = {
     return `<div class="notice">${ic('alert')}<div class="n-body"><b>วันสอบที่คุณตั้งไว้ถูกเลื่อนแล้ว</b> วันใหม่คือ ${e.items.map(x => thDate(x.date, 1)).join(' และ ')} <button type="button" class="link-btn" style="text-decoration:underline" data-act="exam-web">ใช้วันตามประกาศ</button></div></div>`;
   },
   left(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return [[Math.floor(s / 86400), 'วัน'], [Math.floor(s / 3600) % 24, 'ชั่วโมง'], [Math.floor(s / 60) % 60, 'นาที'], [s % 60, 'วินาที']]; },
-  tick() { if (document.hidden) return; document.querySelectorAll('.cdn-n[data-cd]').forEach(el => { const l = this.left(Number(el.dataset.cd) - Date.now()); el.querySelectorAll('b').forEach((b, i) => { const v = String(l[i][0]); if (b.textContent !== v) b.textContent = v; }); }); },
+  tick() { if (document.hidden) return; document.querySelectorAll('.cdn-n[data-cd]').forEach(el => { const l = this.left(Number(el.dataset.cd) - Date.now()); el.querySelectorAll('b').forEach((b, i) => { const v = String(l[i][0]); if (b.textContent !== v) b.textContent = v; }); });
+    // data-at = เวลาที่สิ่งที่แสดงอยู่จะไม่จริงแล้ว (ถึงเวลาสอบ เปลี่ยนคาบ ขึ้นวันใหม่) ถึงเวลาจึงวาดใหม่
+    if (['home', 'news', 'schedule'].includes(S.route.name) && [...document.querySelectorAll('#view [data-at]')].some(x => Number(x.dataset.at) <= Date.now())) render({ soft: true }); },
+  /** เวลาไทย → มิลลิวินาที */
+  ms: (day, hm) => Date.parse(`${day}T${hm || '00:00'}:00+07:00`),
+  dowDate: d => `วัน${NX.DOW[new Date(d).getUTCDay()]}ที่ ${thDate(d)}`,
   src: s => `<a href="${esc(s.link)}" target="_blank" rel="noopener">ประกาศ${s.date ? ` ${thDate(s.date, 1)}` : 'ฉบับจริง'}</a>`,
-  examCard() {
-    const e = this.exam(); if (!e) return ''; const head = `สอบข้อเขียน ภาค ${e.part} สมัยที่ ${e.term}`, t = this.now().day;
-    if (e.state !== 'set') return `<div class="card mt"><div class="cdn"><div class="cdn-t"><div class="eyebrow">${head}</div><h2>${e.state === 'postponed' ? 'เลื่อนสอบ รอประกาศวันใหม่' : 'มีประกาศเรื่องวันสอบ เปิดดูวันในประกาศ'}</h2><p>${this.src(e.src)}</p></div></div></div>`;
-    const name = x => x.leg && LEG[x.leg] ? LEG[x.leg].name : 'วันสอบ', dow = x => NX.DOW[new Date(x.date).getUTCDay()], when = x => `วัน${dow(x)}ที่ ${thDate(x.date)}${x.time ? ` เวลา ${x.time} น.` : ''}`, n = e.next, over = e.items.every(x => x.date < t), hm = (n.time.match(/^(\d{1,2})\.(\d\d)/) || [0, '0', '00']), at = Date.parse(`${n.date}T${hm[1].padStart(2, '0')}:${hm[2]}:00+07:00`);
-    return `<div class="card mt"><div class="cdn"><div class="cdn-t"><div class="eyebrow">${head}</div><h2>${over ? 'สอบเสร็จแล้ว' : n.date === t ? 'วันนี้สอบ' + esc(name(n)) : 'นับถอยหลังถึงวันสอบ'}</h2><p>${esc(when(n))}</p></div>
-      ${over ? '' : `<div class="cdn-n" data-cd="${at}" role="timer" aria-label="เวลาที่เหลือก่อนสอบ">${this.left(at - Date.now()).map(x => `<span><b>${x[0]}</b><small>${x[1]}</small></span>`).join('')}</div>`}
-      <ul class="cdn-d">${e.items.map(x => `<li><b>${esc(name(x))}</b><span>${esc(when(x))}${x.old ? ` <small class="muted">(เลื่อนจาก ${esc(x.old)})</small>` : ''}</span></li>`).join('')}<li class="small muted"><span>ตาม${this.src(e.src)}</span></li></ul></div></div>`;
+  /** การ์ดนับถอยหลังหนึ่งวันสอบ: ขาอะไร เหลือเท่าไร สอบวันไหน */
+  cdCard(x, own) {
+    const l = LEG[x.leg], hm = [...String(x.time || '').matchAll(/(\d{1,2})[.:](\d\d)/g)].map(m => m[1].padStart(2, '0') + ':' + m[2]), at = this.ms(x.date, hm[0]), end = hm[1] ? this.ms(x.date, hm[1]) : this.ms(shiftDay(x.date, 1)), now = Date.now(), st = now < at ? 'wait' : now < end ? 'on' : 'end', today = x.date === this.now().day;
+    return `<article class="cdx-c ${st}" style="--c:${l ? l.color : 'var(--primary)'}"${st === 'end' ? '' : ` data-at="${st === 'on' ? end : Math.min(at, today ? at : this.ms(x.date))}"`}><div class="cdx-b">
+      <div class="cdx-t"><h3>${l ? 'ขา' + l.short : esc(clip(x.label || 'วันสอบ', 26))}</h3>${st === 'wait' && today ? '<span class="badge warn">สอบวันนี้</span>' : ''}${own ? `<button type="button" class="btn sm" data-act="exam-edit">${ic('edit')} แก้วัน</button>` : ''}</div>
+      <span class="cdx-s">${l ? esc(l.name) : own ? 'วันที่คุณตั้งไว้เอง' : 'ข้อเขียน'}</span>
+      ${st === 'wait' ? `<div class="cdn-n" data-cd="${at}" role="timer" aria-label="เวลาที่เหลือก่อนสอบ">${this.left(at - now).map(v => `<span><b>${v[0]}</b><small>${v[1]}</small></span>`).join('')}</div>` : `<p class="cdx-w">${st === 'end' ? 'สอบเสร็จแล้ว' : hm[0] ? 'กำลังสอบอยู่' : 'สอบวันนี้'}</p>`}
+      <ul class="cdx-d"><li>${ic('calendar')}<b>${this.dowDate(x.date)}</b></li>${x.time ? `<li>${ic('clock')}<span>เวลา ${esc(x.time)} น.</span></li>` : ''}${x.old ? `<li class="old">เลื่อนจาก ${esc(x.old)}</li>` : ''}</ul></div></article>`;
+  },
+  /** นับถอยหลังของภาคที่เลือกอยู่ ถ้าภาคนั้นยังไม่มีประกาศหรือสอบไปแล้ว ใช้ภาคที่จะสอบถัดไป · วันที่ผู้ใช้ตั้งเองมาก่อน */
+  countdown() {
+    const t = this.now().day, live = x => x && (x.state !== 'set' || x.items.some(i => i.date >= t)), mine = this.exam(), e = live(mine) ? mine : this.exam(((this.d && this.d.exams) || []).filter(x => x.state === 'set' && live(x)).sort((a, b) => a.items[0].date.localeCompare(b.items[0].date))[0]) || mine;
+    const o = LS.get('nati.exam', null) || {}, own = /^\d{4}-\d\d-\d\d$/.test(o.date || '') && o.date >= t && !(e && e.items.some(x => x.date === o.date)) ? this.cdCard({ date: o.date, label: o.label }, 1) : ''; if (!e && !own) return '';
+    const web = !e ? '' : e.state === 'set' ? e.items.map(x => this.cdCard(x)).join('') : `<article class="cdx-c" style="--c:var(--gold)"><div class="cdx-b"><div class="cdx-t"><h3>${e.state === 'postponed' ? 'เลื่อนสอบ' : 'มีประกาศวันสอบ'}</h3></div><p style="margin:6px 0 0">${e.state === 'postponed' ? 'รอประกาศวันสอบใหม่' : 'เปิดดูวันสอบในประกาศ'} · ${this.src(e.src)}</p></div></article>`;
+    return `<section class="cdx"><div class="cdx-h"><h2><span>นับถอยหลังวันสอบ</span>${e ? ` <span>ภาค ${e.part} สมัยที่ ${e.term}</span>` : ''}</h2>${e && e.state === 'set' ? `<small>ตาม${this.src(e.src)}</small>` : ''}</div><div class="cdx-g">${own}${web}</div></section>`;
   },
   planCard() {
     const t = this.now().day, l = ((this.d && this.d.plan) || []).map(x => Object.assign({ w: planWhen(x, t) }, x)).filter(x => x.w.c !== 'past').sort((a, b) => a.w.at.localeCompare(b.w.at)).slice(0, 8); if (!l.length) return '';
     return `<div class="card mt nt-info"><div class="card-head"><span class="card-ic">${ic('calendar')}</span><h3>กำหนดการที่ยังไม่ปิด</h3></div><ol class="nt-pl">${l.map(x => `<li class="${x.w.c}"><span class="nt-pk"><b>${esc(x.k)}${x.part ? ` <small class="muted">ภาค ${x.part}/${x.term}</small>` : ''}</b><i>${x.w.t}</i></span><span class="nt-pv">${esc(x.v)} · ${this.src(x.src)}${x.scan ? ' · อ่านจากไฟล์สแกน' : ''}</span></li>`).join('')}</ol></div>`;
   },
   off(day) { return ((this.d && this.d.off) || []).find(x => x.from <= day && x.to >= day); },
-  tableCard() {
-    const all = (this.d && this.d.tables) || [], mine = all.filter(x => x.term === Number(S.sel.term) && x.part === Number(S.sel.part)), l = mine.length ? mine : all, cal = l.find(x => x.cal), T = l.filter(x => !x.cal); if (!T.length) return '';
-    const x = T.find(y => y.eve === this.eve) || T[0], now = this.now(), today = now.day;
-    let body = x.img ? `<a class="tt-img" href="${esc(x.link)}" target="_blank" rel="noopener"><img src="${esc(x.img)}?_=${this.d.at}" alt="${esc(x.title)}" loading="lazy"></a>` : '<p class="muted">เปิดดูตารางได้จากไฟล์ด้านล่าง</p>';
-    if (x.days && today > x.to) body = `<p class="tt-h">จบการบรรยายแล้วเมื่อ ${thDate(x.to)}</p>`;
-    else if (x.days) {
-      const dw = d => String(new Date(d).getUTCDay()), base = today < x.from ? x.from : today, next = {}; for (let i = 0; i < 7; i++) { const d = shiftDay(base, i); if (x.days[dw(d)] && d <= x.to) next[dw(d)] = d; }
-      let first = ''; for (let i = 0; i < 21 && !first; i++) { const d = shiftDay(base, i), c = x.days[dw(d)]; if (c && d <= x.to && !this.off(d) && (d !== today || c.some(z => z[1] > now.hm))) first = d; }
-      const day = x.days[this.day] ? this.day : dw(first || base), date = next[day] || '', off = date && this.off(date), live = date === today && !off, up = live ? x.days[day].find(z => z[0] > now.hm) : null;
-      body = `<div class="seg" style="margin-top:8px">${Object.keys(x.days).map(k => `<button class="${k === day ? 'active' : ''}" aria-pressed="${k === day}" data-act="ile-day" data-a="${k}">${NX.DOW[k]}</button>`).join('')}</div>
-        <p class="tt-h">${date ? `วัน${NX.DOW[day]}ที่ ${thDate(date)}${date === today ? ' (วันนี้)' : ''}` : `วัน${NX.DOW[day]}`}</p>${off ? `<div class="notice" style="margin:10px 0 0">${ic('calendar')}<div class="n-body"><b>งดบรรยาย</b> ${esc(off.why)}</div></div>` : ''}
-        <ol class="tt-day">${x.days[day].map(z => { const on = live && z[0] <= now.hm && z[1] > now.hm, end = off || (live && z[1] <= now.hm), hm = v => v.replace(/^0/, '').replace(':', '.'); return `<li class="${on ? 'on' : end ? 'end' : ''}"><time>${hm(z[0])}–${hm(z[1])} น.</time><div><b>${esc(z[2])}</b><small>${esc(z[3].join(', '))}</small></div>${on ? '<span class="badge ok">กำลังบรรยาย</span>' : z === up ? '<span class="badge info">คาบต่อไป</span>' : '<span></span>'}</li>`; }).join('')}</ol>`;
+  /** ตารางของภาคที่เลือก { T: ทุกตาราง, x: ที่กำลังดู, cal: ปฏิทิน } */
+  tables() {
+    const all = (this.d && this.d.tables) || [], mine = all.filter(x => x.term === Number(S.sel.term) && x.part === Number(S.sel.part)), l = mine.length ? mine : all, T = l.filter(x => !x.cal);
+    return { T, x: T.find(y => y.eve === this.eve) || T[0], cal: l.find(x => x.cal) };
+  },
+  /** คาบของวันนั้น (ว่าง = ไม่มีบรรยาย) */
+  slots(x, d) { return d >= x.from && d <= x.to && !this.off(d) ? x.days[String(new Date(d).getUTCDay())] || [] : []; },
+  hm: v => v.replace(/^0/, '').replace(':', '.'),
+  slotList(rows, live, end) {
+    const now = this.now().hm, up = live ? rows.find(z => z[0] > now) : null;
+    return `<ol class="tt-day">${rows.map(z => { const on = live && z[0] <= now && z[1] > now; return `<li class="${on ? 'on' : end || (live && z[1] <= now) ? 'end' : ''}"><time>${this.hm(z[0])}–${this.hm(z[1])} น.</time><div><b>${esc(z[2])}</b><small>${z[3].map((n, i) => `<span class="nb">${esc(n)}${i < z[3].length - 1 ? ',' : ''}</span>`).join(' ')}</small></div>${on ? '<span class="badge ok">กำลังบรรยาย</span>' : z === up ? '<span class="badge info">คาบต่อไป</span>' : '<span></span>'}</li>`; }).join('')}</ol>`;
+  },
+  dayCard(x, d, today) {
+    const rows = this.slots(x, d), off = this.off(d); let body, next = '';
+    if (rows.length) body = this.slotList(rows, today);
+    else {
+      for (let i = 1; i < 60 && !next; i++) { const n = shiftDay(d, i); if (this.slots(x, n).length) next = n; }
+      body = `<div class="ttd-x"><b>${off ? 'งดบรรยาย' : d > x.to ? 'จบการบรรยายแล้ว' : d < x.from ? 'ยังไม่เริ่มบรรยาย' : 'ไม่มีการบรรยาย'}</b>${off && off.why ? `<span>${esc(off.why)}</span><br>` : ''}${next ? `<span>บรรยายครั้งต่อไป <span class="nb">${this.dowDate(next)}</span></span>` : ''}</div>`;
     }
-    const offs = ((this.d && this.d.off) || []).filter(o => o.to >= today);
-    return `<div class="card mt"><div class="card-head"><span class="card-ic">${ic('book')}</span><h3>ตารางบรรยาย ภาค ${x.part} สมัยที่ ${x.term}</h3></div>
-      ${T.length > 1 ? `<div class="seg">${T.map(y => `<button class="${y === x ? 'active' : ''}" aria-pressed="${y === x}" data-act="ile-eve" data-a="${y.eve}">${y.eve ? 'ภาคค่ำ' : 'ภาคปกติ'}</button>`).join('')}</div><br>` : ''}${body}
-      ${offs.length ? `<p class="small" style="margin:12px 0 0"><b>วันงดบรรยาย</b> ${offs.map(o => `${thDate(o.from, 1)}${o.why ? ` (${esc(clip(o.why, 40))})` : ''}`).join(', ')}</p>` : ''}
-      ${x.old ? '<p class="small muted" style="margin:8px 0 0">วันสอบที่พิมพ์บนหัวตารางของไฟล์จริงเป็นวันก่อนเลื่อน ให้ยึดวันสอบด้านบน</p>' : ''}
-      <div class="tt-l"><a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ic('external')} ตารางฉบับจริง</a><a class="btn sm" href="https://thethaibar.or.th/teaching-swap/" target="_blank" rel="noopener">${ic('external')} ตารางสับเปลี่ยนการสอน</a>${this.d.offSrc ? `<a class="btn sm" href="${esc(this.d.offSrc.link)}" target="_blank" rel="noopener">${ic('external')} ประกาศงดบรรยาย</a>` : ''}${cal ? `<a class="btn sm" href="${esc(cal.link)}" target="_blank" rel="noopener">${ic('external')} ปฏิทินการศึกษา</a>` : ''}</div></div>`;
+    return `<div class="card ${today ? 'now' : 'soon'}"><div class="ttd-h"><h2>${today ? 'วันนี้' : 'พรุ่งนี้'}</h2><p>${this.dowDate(d)}</p>${rows.length ? `<span class="badge outline">${today && rows[rows.length - 1][1] <= this.now().hm ? 'จบแล้ว' : rows.length + ' คาบ'}</span>` : ''}</div>${body}</div>`;
+  },
+  /** วันนี้และพรุ่งนี้ (ลงล่วงหน้า 1 วัน) */
+  twoDays(x) {
+    const now = this.now(), t = now.day, edge = this.slots(x, t).flatMap(z => [z[0], z[1]]).filter(h => h > now.hm).sort()[0];
+    return `<div class="ttd" data-at="${edge ? this.ms(t, edge) : this.ms(shiftDay(t, 1))}">${this.dayCard(x, t, 1)}${this.dayCard(x, shiftDay(t, 1), 0)}</div>`;
+  },
+  weekCard(x) {
+    const today = this.now().day; if (today > x.to) return '';
+    const dw = d => String(new Date(d).getUTCDay()), base = today < x.from ? x.from : today, next = {}; for (let i = 0; i < 7; i++) { const d = shiftDay(base, i); if (x.days[dw(d)] && d <= x.to) next[dw(d)] = d; }
+    const day = x.days[this.day] ? this.day : dw(base) in x.days ? dw(base) : Object.keys(x.days)[0], date = next[day] || '', off = date && this.off(date);
+    return `<div class="card mt"><div class="card-head"><span class="card-ic">${ic('calendar')}</span><h3>ตารางทั้งสัปดาห์</h3></div>
+      <div class="seg">${Object.keys(x.days).map(k => `<button class="${k === day ? 'active' : ''}" aria-pressed="${k === day}" data-act="ile-day" data-a="${k}">${NX.DOW[k]}</button>`).join('')}</div>
+      <p class="tt-h">${date ? `${this.dowDate(date)}${date === today ? ' (วันนี้)' : ''}` : `วัน${NX.DOW[day]}`}</p>${off ? `<div class="notice" style="margin:10px 0 0">${ic('calendar')}<div class="n-body"><b>งดบรรยาย</b> ${esc(off.why)}</div></div>` : ''}${this.slotList(x.days[day], date === today && !off, off)}</div>`;
+  },
+  schedule() {
+    const { T, x, cal } = this.tables(), today = this.now().day; if (!x) return `<div class="card">${emptyBox('calendar', this.d ? 'ยังไม่มีตารางบรรยายของภาคนี้' : 'ยังโหลดตารางไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่')}</div>`;
+    const offs = ((this.d && this.d.off) || []).filter(o => o.to >= today), link = (u, t) => `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${ic('external')} ${t}</a>`;
+    return `${T.length > 1 ? `<div class="seg" role="group" aria-label="ภาคบรรยาย">${T.map(y => `<button class="${y === x ? 'active' : ''}" aria-pressed="${y === x}" data-act="ile-eve" data-a="${y.eve}">${y.eve ? 'ภาคค่ำ' : 'ภาคปกติ'}</button>`).join('')}</div>` : ''}
+      ${x.days ? this.twoDays(x) + this.weekCard(x) : `<div class="card mt">${x.img ? `<a class="tt-img" href="${esc(x.link)}" target="_blank" rel="noopener"><img src="${esc(x.img)}?_=${this.d.at}" alt="${esc(x.title)}" loading="lazy"></a>` : '<p class="muted" style="margin:0">ตารางนี้ยังดูรายวันไม่ได้ เปิดดูจากตารางฉบับจริงด้านล่าง</p>'}</div>`}
+      <div class="card mt">${offs.length ? `<div class="card-head"><span class="card-ic">${ic('info')}</span><h3>วันงดบรรยาย</h3></div><ol class="nt-pl">${offs.map(o => `<li><span class="nt-pk"><b>${this.dowDate(o.from)}${o.to !== o.from ? ` ถึง ${thDate(o.to)}` : ''}</b></span>${o.why ? `<span class="nt-pv">${esc(o.why)}</span>` : ''}</li>`).join('')}</ol><br>` : ''}
+      <p class="small muted" style="margin:0">อาจารย์อาจสลับคาบกัน ดูการเปลี่ยนแปลงได้ที่ตารางสับเปลี่ยนการสอน${x.old ? ' · วันสอบที่พิมพ์บนตารางฉบับจริงเป็นวันก่อนเลื่อน' : ''}</p>
+      <div class="tt-l">${link('https://thethaibar.or.th/teaching-swap/', 'ตารางสับเปลี่ยนการสอน')}${link(x.link, 'ตารางฉบับจริง')}${this.d.offSrc ? link(this.d.offSrc.link, 'ประกาศงดบรรยาย') : ''}${cal ? link(cal.link, 'ปฏิทินการศึกษา') : ''}</div></div>`;
+  },
+
+  /* ---- ประกาศจากเว็บเนติฯ ในหน้าอัปเดตประกาศ: รายการเป็นข้อความ กดแล้วเป็นภาพหนังสือประกาศ ---- */
+  /** ชุดข้อมูลก่อน 4.8.0 ไม่มีภาพ ใช้รายการข่าวและเปิดฉบับจริงแทน */
+  notices() { return !this.d ? [] : this.d.notices || (this.d.news || []).filter(x => /^\s*ประกาศ/.test(x.title)).map(x => Object.assign({ id: '', imgs: [], n: 0 }, x)); },
+  /** "ประกาศ <ผู้ประกาศ> เรื่อง <เรื่อง>" → { t: เรื่อง, by: ผู้ประกาศ } */
+  ntName(s) { const m = String(s).match(/^\s*ประกาศ\s*(.*?)\s*เรื่อง\s*(.+)$/); return m ? { t: m[2], by: m[1] } : { t: s, by: '' }; },
+  /** กำหนดการที่มาจากประกาศฉบับนี้ (รายการที่ฉบับใหม่กว่าแก้แล้วไม่นับ) */
+  ntPlan(n) {
+    const d = this.d || {}, ex = (d.exams || []).filter(e => e.src.link === n.link).flatMap(e => e.items.map(x => ({ k: x.leg && LEG[x.leg] ? 'สอบขา' + LEG[x.leg].short : 'วันสอบ', v: thDate(x.date) + (x.time ? ` เวลา\u00a0${x.time.replace('–', '\u2060–\u2060')} น.` : ''), segs: [[x.date]], start: x.date, end: x.date, kind: 'on', time: x.time })));
+    return ex.concat((d.plan || []).filter(p => p.src.link === n.link));
+  },
+  ntPaint() {
+    const el = $('#ntWeb'); if (!el) return; const all = this.notices(), q = thaiDigits(CM.nt.q).toLowerCase().trim(), l = all.filter(n => !q || thaiDigits(n.title + ' ' + thDate(n.date)).toLowerCase().includes(q)), fresh = shiftDay(this.now().day, -7);
+    el.innerHTML = `<div class="section-head" style="margin-top:0"><h2>ประกาศจากเนติบัณฑิตยสภา</h2></div>${l.length ? `<div class="card flush nt-t"><table class="nt-tb"><thead><tr><th>วันที่ประกาศ</th><th>เรื่อง</th><th>กำหนดการสำคัญ</th><th>หมวด</th></tr></thead><tbody>${l.map(n => {
+      const m = this.ntName(n.title), pic = n.imgs.length, go = `data-act="go" data-r="notice" data-a="web-${esc(n.id)}"`;
+      return `<tr ${pic ? go : ''}><td class="nt-d">${thDate(n.date, 1)}</td>
+        <td class="nt-m"><a ${pic ? `href="${href('notice', 'web-' + n.id)}" ${go}` : `href="${esc(n.link)}" target="_blank" rel="noopener"`}>${n.date > fresh ? '<i class="new-dot">ใหม่</i>' : ''}${esc(m.t)}${pic ? '' : ` <span class="ext">${ic('external')} เปิดที่เว็บเนติฯ</span>`}</a>${m.by ? `<small>${esc(m.by.replace('สำนักอบรมศึกษากฎหมายแห่งเนติบัณฑิตยสภา', 'สำนักอบรมฯ'))}</small>` : ''}</td>
+        <td class="nt-x">${CM.planShort({ plan: this.ntPlan(n), more: [], rest: '' })}</td><td class="nt-k"><span class="badge outline">${NT_CATS[noticeCat(n.title, '')] || NT_CATS.other}</span></td></tr>`; }).join('')}</tbody></table></div>`
+      : `<div class="card">${emptyBox('megaphone', all.length ? 'ไม่พบประกาศที่ตรงกับที่ค้นหา' : 'ยังโหลดประกาศไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่')}</div>`}`;
+  },
+  noticePage(id) {
+    const n = this.notices().find(x => 'web-' + x.id === id), back = `<a class="btn sm ghost cm-back" href="#notices" data-act="go" data-r="notices">${ic('arrowLeft')} ประกาศทั้งหมด</a>`; if (!n) return `${back}<div class="card">${emptyBox('megaphone', 'ไม่พบประกาศนี้')}</div>`;
+    const m = this.ntName(n.title), c = noticeCat(n.title, '') || 'other', plan = this.ntPlan(n), k = n.imgs.length;
+    return `${back}<div class="nt-top"><h1>${esc(m.t)}</h1><div class="row"><span class="badge info">${ic(NT_ICON[c])}${NT_CATS[c]}</span><span class="nt-date">${ic('calendar')} ประกาศ <b>${thDate(n.date)}</b></span></div>${m.by ? `<p class="muted" style="margin:8px 0 0">${esc(m.by)}</p>` : ''}</div>
+      <div class="nt-doc"><div class="nt-files">${n.imgs.map(([f, w, h], i) => `<figure><div class="nt-pg"><button type="button" class="nt-z" data-act="ile-zoom" data-a="${esc(f)}" aria-label="ดูภาพขนาดเต็ม"><img src="${esc(f)}" width="${Number(w)}" height="${Number(h)}" alt="หนังสือประกาศ หน้า ${i + 1}" ${i ? 'loading="lazy"' : ''}></button></div>${n.n > 1 ? `<figcaption>หน้า ${i + 1} จาก ${n.n}</figcaption>` : ''}</figure>`).join('')}</div>
+      <div class="nt-side"><div id="ntPlan">${plan.length ? CM.planCard(plan, 'อ่านจากไฟล์โดยอัตโนมัติ กรุณาเทียบกับหนังสือประกาศ') : ''}</div>
+      <div class="card"><a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${ic('external')} เปิดไฟล์ฉบับจริง</a>${n.n > k ? `<p class="small muted" style="margin:10px 0 0">แสดง ${k} หน้าแรก หน้าที่เหลืออยู่ในไฟล์ฉบับจริง</p>` : ''}</div></div></div>`;
   }
 };
+VIEWS.schedule = () => `<div class="page-head"><div class="ph-main"><div class="eyebrow">${esc(selLabel(S.sel.part))}</div><h1>ตารางการบรรยาย</h1></div></div>${Ile.schedule()}`;
 const gSearch = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
 VIEWS.news = () => {
   const N = News, st = N.st, list = N.items(), at = Math.max(st.fetchedAt || 0, st.q ? 0 : (Ile.d && Ile.d.at) || 0);
@@ -7446,7 +7532,7 @@ VIEWS.news = () => {
   return `<div class="page-head"><div class="ph-main"><div class="eyebrow">${esc(selLabel())}</div><h1>ข่าวจากเว็บเนติฯ</h1>
     </div></div>
   ${notice}${Ile.movedNote()}
-  ${q ? '' : Ile.examCard() + Ile.planCard() + Ile.tableCard()}
+  ${q ? '' : Ile.countdown() + Ile.planCard()}
   <div class="card mt">
     <div class="news-search"><input type="search" id="newsQ" value="${esc(q)}" placeholder="ค้นหาประกาศ เช่น ตารางสอบ ภาค 2, ผลสอบ สมัยที่ ${S.sel.term}, ใบสมัครสอบ">
       <button class="btn primary" data-act="news-search">${ic('search')} ค้นหาออนไลน์</button>
@@ -11086,7 +11172,7 @@ function paletteItems(query) {
   const norm = x => thaiDigits(String(x || '')).toLowerCase();
   const terms = norm(query).trim().split(/\s+/).filter(Boolean);
   const all = [];
-  [['ภาพรวม', 'home', 'home'], ['อัปเดตประกาศ', 'notices', 'megaphone'], ['กระดานถาม-ตอบ', 'board', 'chat'], ['สรุปถาม-ตอบ', 'boardsum', 'sparkles'], ['ข้อความส่วนตัว', 'chat', 'mail'], ['เสนอแนะ', 'ideas', 'bulb'], ['มีอะไรใหม่', 'whatsnew', 'star'], ['บัญชีของฉัน', 'account', 'user']].concat(isAdmin() ? [['จัดการระบบ', 'admin', 'shield']] : [], [['ข่าวจากเว็บเนติฯ', 'news', 'globe'], ['สรุปเนื้อหา', 'digest', 'sparkles'], ['ถามจากคำบรรยาย', 'ask', 'chat'], ['แผนเตรียมสอบ', 'plan', 'target'], ['ฝึกเขียนตอบ', 'practice', 'edit'], ['ท่องจำเร็ว', 'quick', 'zap'], ['คลังคำบรรยาย', 'lectures', 'folder'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปแบบเลือกไฟล์และรูปแบบเอง', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']])
+  [['ภาพรวม', 'home', 'home'], ['อัปเดตประกาศ', 'notices', 'megaphone'], ['กระดานถาม-ตอบ', 'board', 'chat'], ['สรุปถาม-ตอบ', 'boardsum', 'sparkles'], ['ข้อความส่วนตัว', 'chat', 'mail'], ['เสนอแนะ', 'ideas', 'bulb'], ['มีอะไรใหม่', 'whatsnew', 'star'], ['บัญชีของฉัน', 'account', 'user']].concat(isAdmin() ? [['จัดการระบบ', 'admin', 'shield']] : [], [['ตารางการบรรยาย', 'schedule', 'calendar'], ['ข่าวจากเว็บเนติฯ', 'news', 'globe'], ['สรุปเนื้อหา', 'digest', 'sparkles'], ['ถามจากคำบรรยาย', 'ask', 'chat'], ['แผนเตรียมสอบ', 'plan', 'target'], ['ฝึกเขียนตอบ', 'practice', 'edit'], ['ท่องจำเร็ว', 'quick', 'zap'], ['คลังคำบรรยาย', 'lectures', 'folder'], ['อัปโหลดคำบรรยาย', 'upload', 'upload'], ['เช็คลิสต์', 'checklist', 'checklist'], ['ผังข้อสอบ 10 ข้อ', 'exam', 'exam'], ['ทำสรุปแบบเลือกไฟล์และรูปแบบเอง', 'summarize', 'pen'], ['คลังสรุป', 'summaries', 'library'], ['ทบทวนการ์ด', 'review', 'cards'], ['ตั้งค่า', 'settings', 'sliders']])
     .forEach(([t, r, i]) => all.push({ g: 'หน้า', t, i, r }));
   PAL_CMDS.forEach(c => all.push(Object.assign({ g: 'คำสั่ง' }, c)));
   LEGS.forEach(l => all.push({ g: 'กลุ่มวิชา', t: l.name, s: l.full, i: 'scale', c: l.color, r: 'leg', a: l.id }));
@@ -13646,6 +13732,7 @@ document.addEventListener('click', async e => {
     case 'news-refresh': Ile.load(true); News.load({ force: true }); break;
     case 'ile-day': Ile.day = a; render({ soft: true }); break;
     case 'ile-eve': Ile.eve = Number(a); Ile.day = ''; LS.set('nati.webEve', Ile.eve); render({ soft: true }); break;
+    case 'ile-zoom': openModal(`<img class="zoom" src="${esc(a)}" alt="หนังสือประกาศ"><div class="modal-actions"><a class="btn" href="${esc(a)}" download>${ic('download')} บันทึกรูป</a><button class="btn primary" data-act="modal-close">ปิด</button></div>`, { wide: true }); break;
     case 'exam-web': LS.set('nati.exam', {}); toast('ใช้วันสอบตามประกาศแล้ว', 'ok'); render(); break;
     case 'news-search': News.load({ q: (($('#newsQ') || {}).value || '').trim(), force: true }); break;
     case 'news-clear': News.load({ q: '' }); break;
@@ -14915,7 +15002,7 @@ const CM = {
   /* ---- ใครเห็นประกาศนี้แล้ว ---- */
   sv: {},
   async loadSeen(id) {
-    if (this.noSeen || this.svB || !id) return; this.svB = 1; this.svAt = Date.now();
+    if (this.noSeen || this.svB || !id || /^web-/.test(id)) return; this.svB = 1; this.svAt = Date.now();
     try { this.sv[id] = await Backend.acct('commNoticeSeen', { id }); } catch (e) { if (/ไม่รู้จักคำสั่ง/.test(e.message || '')) this.noSeen = 1; } this.svB = 0; this.paintSeen();
   },
   seenRow(x) { const at = x.at * 6e4; return `<li>${x.gone ? `<span class="who">${avatar('?')}<span class="wh-n">${esc(x.name)}</span></span>` : who(x)}<span class="sn-t"><small title="${fmtTime(at)}">เห็น${ago(at).replace(/^(?!เมื่อ)/, ' ')}</small>${x.gone ? '<small class="muted">ลบบัญชีแล้ว</small>' : presence(x.on, x.last * 6e4)}</span></li>`; },
@@ -15171,8 +15258,8 @@ const CM = {
   },
   /* ---- หน้าแรก: สิ่งที่เกิดขึ้นล่าสุดในชุมชน ---- */
   pHome(el) {
-    const N = this.d.notices, P = this.d.posts; if (!N && !P) { el.innerHTML = ''; return; } const t = N ? noticeTopics(N.items).slice(0, 4) : [], p = P ? P.items.slice(0, 4) : [];
-    el.innerHTML = `<div class="grid c2 mt"><div class="card"><div class="card-head"><span class="card-ic">${ic('megaphone')}</span><h3>ประกาศล่าสุด</h3><a class="hint" href="#notices" data-act="go" data-r="notices">ดูทั้งหมด →</a></div>${t.length ? t.map(x => `<a class="hm-r" href="${href('notice', x.last.id)}" data-act="go" data-r="notice" data-a="${x.last.id}"><time>${thDate(x.last.date, 1)}</time><span class="ellipsis">${esc(x.last.title)}</span></a>`).join('') : '<p class="muted small" style="margin:0">ยังไม่มีประกาศที่แบ่งปันไว้</p>'}</div>
+    const N = this.d.notices, P = this.d.posts; if (!N && !P) { el.innerHTML = ''; return; } const t = (N ? noticeTopics(N.items).map(x => x.last) : []).concat(Ile.notices().filter(x => x.imgs.length).map(x => ({ id: 'web-' + x.id, date: x.date, title: Ile.ntName(x.title).t }))).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4), p = P ? P.items.slice(0, 4) : [];
+    el.innerHTML = `<div class="grid c2 mt"><div class="card"><div class="card-head"><span class="card-ic">${ic('megaphone')}</span><h3>ประกาศล่าสุด</h3><a class="hint" href="#notices" data-act="go" data-r="notices">ดูทั้งหมด →</a></div>${t.length ? t.map(x => `<a class="hm-r" href="${href('notice', x.id)}" data-act="go" data-r="notice" data-a="${x.id}"><time>${thDate(x.date, 1)}</time><span class="ellipsis">${esc(x.title)}</span></a>`).join('') : '<p class="muted small" style="margin:0">ยังไม่มีประกาศ</p>'}</div>
       <div class="card"><div class="card-head"><span class="card-ic">${ic('chat')}</span><h3>ถาม-ตอบล่าสุด</h3><a class="hint" href="#board" data-act="go" data-r="board">ไปที่กระดาน →</a></div>${p.length ? p.map(x => `<a class="hm-r" href="${href('post', x.id)}" data-act="go" data-r="post" data-a="${x.id}"><i class="bd-c" style="--c:${bdColor(x.cat)}">${BD_CATS[x.cat] || 'ทั่วไป'}</i><span class="ellipsis">${esc(x.title)}</span><small>${x.replies.length} ตอบ</small></a>`).join('') : '<p class="muted small" style="margin:0">ยังไม่มีคำถาม</p>'}</div></div>`;
   }
 };
@@ -15184,8 +15271,8 @@ const presence = (on, last) => on ? '<em class="ch-on">ใช้งานอย�
 const fmtGB = b => { b = Number(b) || 0; return b >= 1073741824 ? (b / 1073741824).toFixed(b >= 10737418240 ? 1 : 2) + ' GB' : fmtSize(b); };
 const searchBox = (id, v, ph) => `<label class="cm-q">${ic('search')}<input type="search" id="${id}" value="${esc(v)}" placeholder="${ph}" autocomplete="off"></label>`;
 
-VIEWS.notices = () => !CM.on() ? CM.need('อัปเดตประกาศ', 'ประกาศของเนติบัณฑิตยสภาที่ผู้ใช้ช่วยกันแบ่งปัน') : CM.head('อัปเดตประกาศ', '', `${isAdmin() && gsNew('2.8.0') ? `<button class="btn" data-cm="nt-recheck">${ic('sparkles')} ตรวจกำหนดการจากไฟล์</button>` : ''}<button class="btn primary" data-cm="nt-new">${ic('upload')} เพิ่มประกาศ</button>`) + searchBox('ntQ', CM.nt.q, 'ค้นหาประกาศ เช่น วันสอบ ภาค 1') + '<div id="cmBody"></div>';
-VIEWS.notice = () => !CM.on() ? CM.need('ประกาศ', '') : `<a class="btn sm ghost cm-back" href="#notices" data-act="go" data-r="notices">${ic('arrowLeft')} ประกาศทั้งหมด</a><div id="cmBody"></div>`;
+VIEWS.notices = () => { const on = CM.on(); return CM.head('อัปเดตประกาศ', '', on ? `${isAdmin() && gsNew('2.8.0') ? `<button class="btn" data-cm="nt-recheck">${ic('sparkles')} ตรวจกำหนดการจากไฟล์</button>` : ''}<button class="btn primary" data-cm="nt-new">${ic('upload')} เพิ่มประกาศ</button>` : '') + searchBox('ntQ', CM.nt.q, 'ค้นหาประกาศ เช่น วันสอบ ภาค 1') + `<div class="nt-web" id="ntWeb"></div>${on ? '<div class="section-head"><h2>ประกาศที่ผู้ใช้แบ่งปัน</h2></div><div id="cmBody"></div>' : ''}`; };
+VIEWS.notice = id => /^web-/.test(id || '') ? Ile.noticePage(id) : !CM.on() ? CM.need('ประกาศ', '') : `<a class="btn sm ghost cm-back" href="#notices" data-act="go" data-r="notices">${ic('arrowLeft')} ประกาศทั้งหมด</a><div id="cmBody"></div>`;
 VIEWS.board = () => !CM.on() ? CM.need('กระดานถาม-ตอบ', 'ถามและช่วยกันตอบกับผู้เรียนคนอื่น') : CM.head('กระดานถาม-ตอบ', '', `<a class="btn" href="#boardsum" data-act="go" data-r="boardsum">${ic('sparkles')} สรุปถาม-ตอบ</a><button class="btn primary" data-cm="bd-new">${ic('edit')} ตั้งคำถาม</button>`) + searchBox('bdQ', CM.bd.q, 'ค้นหาคำถามหรือคำตอบ') + '<div id="cmBody"></div>';
 VIEWS.post = () => !CM.on() ? CM.need('กระทู้', '') : `<div class="pt"><a class="btn sm ghost cm-back" href="#board" data-act="go" data-r="board">${ic('arrowLeft')} กระดานถาม-ตอบ</a><div id="cmBody"></div><div id="cmComp"></div></div>`;
 VIEWS.boardsum = () => !CM.on() ? CM.need('สรุปถาม-ตอบ', '') : `<a class="btn sm ghost cm-back" href="#board" data-act="go" data-r="board">${ic('arrowLeft')} กระดานถาม-ตอบ</a>` + CM.head('สรุปถาม-ตอบ', '', `<button class="btn" data-act="print">${ic('printer')} พิมพ์</button>`) + '<div id="cmBody"></div>';
@@ -15268,7 +15355,7 @@ document.addEventListener('change', async e => {
 let cmWait = 0;
 document.addEventListener('input', e => {
   const t = e.target, later = f => { clearTimeout(cmWait); cmWait = setTimeout(f, 180); };
-  if (t.id === 'ntQ') { CM.nt.q = t.value; later(() => CM.paint()); } else if (t.id === 'bdQ') { CM.bd.q = t.value; later(() => CM.paint()); }
+  if (t.id === 'ntQ') { CM.nt.q = t.value; later(() => { Ile.ntPaint(); CM.paint(); }); } else if (t.id === 'bdQ') { CM.bd.q = t.value; later(() => CM.paint()); }
   else if (t.id === 'chQ') { CM.ch.q = t.value; CM.ch.found = null; clearTimeout(cmWait); cmWait = setTimeout(() => CM.search(), 350); CM.paint(); }
   else if (t.id === 'ntTitle' || t.id === 'ntNote') { CM.typed(t); if (t.id === 'ntTitle') later(() => CM.formTopic()); }
   else if (t.id === 'aqT' && !CM.edit) { CM.dr('new').title = t.value; later(() => { const l = t.value.trim().length > 6 ? ((CM.d.posts || {}).items || []).map(p => [topicSim(t.value, p.title), p]).filter(x => x[0] > .55).sort((a, b) => b[0] - a[0]).slice(0, 3) : [], el = $('#aqSame'); if (el) el.innerHTML = l.length ? `<div class="aq-s"><b>มีคำถามคล้ายกันแล้ว</b>${l.map(x => `<a href="${href('post', x[1].id)}" data-act="go" data-r="post" data-a="${x[1].id}">${esc(x[1].title)} <small>${x[1].replies.length} ตอบ</small></a>`).join('')}</div>` : ''; }); }
