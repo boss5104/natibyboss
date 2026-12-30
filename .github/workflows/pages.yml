@@ -31,7 +31,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install PDF and Thai OCR tools
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-tha
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-tha webp
       - name: Read thethaibar.or.th
         run: node tools/nati_sync.mjs _nati
       - uses: actions/upload-artifact@v4
@@ -101,7 +101,7 @@ jobs:
           SITE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
           if curl -sfL --max-time 20 "${SITE}nati.json" -o "$RUNNER_TEMP/nati.json" && jq -e '.v == 1' "$RUNNER_TEMP/nati.json" > /dev/null; then
             cp "$RUNNER_TEMP/nati.json" _site/nati.json
-            for f in $(jq -r '.tables[].img // empty' _site/nati.json | grep -E '^nati-t[0-9]+\.png$'); do curl -sfL --max-time 20 "${SITE}$f" -o "_site/$f" || true; done
+            for f in $(jq -r '(.tables[].img // empty), (.notices[]?.imgs[]?[0])' _site/nati.json | grep -E '^(nati-t[0-9]+\.png|nt-[0-9a-f]+-[0-9]+\.webp)$'); do curl -sfL --max-time 20 "${SITE}$f" -o "_site/$f" || true; done
           fi
       - name: Build app icons from icons/source.*
         run: |

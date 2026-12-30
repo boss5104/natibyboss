@@ -2,7 +2,7 @@
 // ไม่ต้องติดตั้งแพ็กเกจใด ๆ
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { build, posts, reader, timetables } from './nati_sync.mjs';
+import { build, letters, posts, reader, timetables } from './nati_sync.mjs';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const bad = [];
@@ -61,6 +61,10 @@ test('อ่านโครงหน้าเว็บเนติฯ', () => {
   const p = posts('<li class="wp-block-post x"><time datetime="2026-11-27T09:00:00+07:00">x</time><h4 class="wp-block-post-title"><a href="https://thethaibar.or.th/a.pdf">ประกาศ &#8211; ก</a></h4></li><li class="wp-block-post y"><h4 class="wp-block-post-title"><a href="javascript:alert(1)">ข</a></h4></li>');
   const t = timetables('<li>ตารางการบรรยาย (ภาคค่ำ) <a class="p" href="https://thethaibar.or.th/e.pdf">ดาวน์โหลด</a></li><li>ตารางการบรรยาย <a href="https://example.com/x.pdf">ดู</a></li>');
   return p.length === 1 && p[0].title === 'ประกาศ – ก' && p[0].date === '2026-11-27' && t.length === 1 && t[0].title === 'ตารางการบรรยาย (ภาคค่ำ)' ? '' : JSON.stringify([p, t]);
+});
+test('เลือกประกาศที่จะลงในหน้าอัปเดตประกาศ', () => {
+  const L = 'https://thethaibar.or.th/', a = [{ title: 'เปิดรับสมัครฟังคำบรรยาย', link: L + '1', date: '2026-10-22' }], n = [{ title: 'ประกาศ เรื่อง ทุน', link: L + '2', date: '2026-12-28' }, { title: 'เลขาธิการเปิดการอบรม', link: L + '3', date: '2026-12-29' }, a[0]], l = letters(a, n);
+  return l.map(x => x.link.slice(-1)).join() === '2,1' && l.every(x => /^[0-9a-f]{10}$/.test(x.id)) && letters(a, [])[0].id === l[1].id ? '' : JSON.stringify(l);
 });
 test('data/nati.json', () => { const d = JSON.parse(read('data/nati.json')); JSON.parse(read('data/nati-known.json')); return d.v === 1 && d.exams.length && d.tables.length && d.news.every(x => /^https:\/\//.test(x.link)) ? '' : 'ข้อมูลไม่ครบ'; });
 
