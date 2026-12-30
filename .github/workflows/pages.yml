@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # ดึงประกาศ วันสอบ และตารางบรรยายจากเว็บเนติฯ (เวลาไทย 01:17 07:17 10:17 13:17 16:17 19:17) เลขเวอร์ชันไม่เปลี่ยน หน้าที่เปิดค้างจึงไม่รีโหลด
+  schedule:
+    - cron: '17 0,3,6,9,12,18 * * *'
 
 permissions:
   contents: read
@@ -17,7 +20,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # แยกจากงาน deploy: เว็บเนติฯ ล่มหรือเปลี่ยนโครงหน้า ไม่ทำให้เว็บเราขึ้นไม่ได้ และงานที่เปิดไฟล์จากภายนอกไม่มีสิทธิ์เขียนอะไร
+  nati:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install PDF and Thai OCR tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-tha
+      - name: Read thethaibar.or.th
+        run: node tools/nati_sync.mjs _nati
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nati
+          path: _nati
+          retention-days: 3
+
   deploy:
+    needs: nati
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
       INDEXNOW_KEY: 7c1f0e5b9a3d4826b4e2f8a6d05c9137 # ไม่ใช่ความลับ ใช้ยืนยันกับ Bing ว่าเป็นเจ้าของเว็บ (indexnow.org)
@@ -42,6 +67,7 @@ jobs:
           # เครื่องเหล่านั้นได้เวอร์ชันใหม่เองเมื่อเปิดเว็บครั้งถัดไป
           echo '{"v":"4.3.0+2ae3455"}' > _site/version.json
           cp -r sw.js config.js manifest.webmanifest icons guide share _site/
+          cp data/nati.json _site/nati.json
           # ปุ่ม "คัดลอกโค้ด" ในคู่มือของผู้ดูแลอ่านจากไฟล์นี้
           cp apps-script/Code.gs _site/Code.gs
           # ที่อยู่เว็บในโค้ดและไฟล์แอปมาจากชื่อ repo เอง เปลี่ยนชื่อ repo (= เปลี่ยนลิงก์) แล้วไม่ต้องแก้ไฟล์
@@ -62,6 +88,21 @@ jobs:
             curl -sfL --max-time 20 "$u" | cmp -s - "_site/${p}index.html" || echo "$u"
           done > "$RUNNER_TEMP/changed.txt"
           echo "${INDEXNOW_KEY}" > "_site/${INDEXNOW_KEY}.txt"
+      # ข้อมูลจากเว็บเนติฯ: ชุดที่เพิ่งดึง → ถ้าดึงไม่ได้ใช้ชุดที่อยู่บนเว็บตอนนี้ → ถ้าไม่มีใช้ data/nati.json
+      - uses: actions/download-artifact@v4
+        if: needs.nati.result == 'success'
+        with:
+          name: nati
+          path: _site
+      - name: Keep current Thai Bar data
+        if: needs.nati.result != 'success'
+        run: |
+          echo "::warning::ดึงข้อมูลเว็บเนติฯ ไม่สำเร็จ ใช้ข้อมูลชุดเดิม"
+          SITE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          if curl -sfL --max-time 20 "${SITE}nati.json" -o "$RUNNER_TEMP/nati.json" && jq -e '.v == 1' "$RUNNER_TEMP/nati.json" > /dev/null; then
+            cp "$RUNNER_TEMP/nati.json" _site/nati.json
+            for f in $(jq -r '.tables[].img // empty' _site/nati.json | grep -E '^nati-t[0-9]+\.png$'); do curl -sfL --max-time 20 "${SITE}$f" -o "_site/$f" || true; done
+          fi
       - name: Build app icons from icons/source.*
         run: |
           SRC=$(ls icons/source.png icons/source.jpg icons/source.jpeg icons/source.webp 2>/dev/null | head -1)
