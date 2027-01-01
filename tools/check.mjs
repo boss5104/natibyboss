@@ -80,5 +80,36 @@ test('เลือกประกาศที่จะลงในหน้า�
 });
 test('data/nati.json', () => { const d = JSON.parse(read('data/nati.json')); JSON.parse(read('data/nati-known.json')); return d.v === 1 && d.exams.length && d.tables.length && d.news.every(x => /^https:\/\//.test(x.link)) ? '' : 'ข้อมูลไม่ครบ'; });
 
+// 6. สรุปเนื้อหา: ข้อความจากไฟล์ต้องไม่เพี้ยนและไม่เอาคนละย่อหน้ามาต่อกัน
+const reading = () => vm.runInNewContext(pick(html, /^(const thaiDigits = .*)$/m, 'thaiDigits') + "\nconst PAGE_BREAK = '\\f';\n" + pick(html, /^(function pdfFlow\([\s\S]*?^\})$/m, 'pdfFlow') + '\n' + pick(html, /^(const PUA_TH = [\s\S]*?)^const Digest = \{/m, 'ตัวอ่านข้อความ') + '\n({ fixThai, toParagraphs, pdfFlow });', { Intl, window: { Intl } });
+test('สระอำและลำดับสระในข้อความจาก PDF', () => {
+  const { fixThai } = reading(), want = 'จำเลยทำตามคำสั่ง ท่านว่า ค่าสินไหม หน้าที่ ค้ำประกัน น้ำท่วม รุกล้ำที่ดิน ต่ำกว่า ผู้ที่รู้';
+  return [['จ าเลยท าตามค าสั่ง ท่านว่า ค่าสินไหม หน้าที่ ค้ าประกัน น้ าท่วม รุกล้ าที่ดิน ต่ ากว่า ผู้ที่รู้', 'ไฟล์จาก Word'], ['จำเลยทำตามคำสั่ง ท่ านว่ า ค่ าสินไหม หน้ าที่ ค้ าประกัน น้ าท่วม รุกล้ าที่ดิน ต่ ากว่ า ผ้ ูที่ร้ ู', 'ไฟล์จาก Google Docs'], ['จำเลยทำตามคำสั่ง ท่ำนว่ำ ค่ำสินไหม หน้ำที่ ค้ำประกัน น้ำท่วม รุกล้ำที่ดิน ต่ำกว่ำ ผู้ที่รู้', 'ข้อความที่บันทึกไว้ก่อนแก้'], [want, 'ข้อความปกติ']]
+    .map(([t, n]) => { const g = fixThai(t); return g === want ? '' : `${n} ได้ ${g}`; }).filter(Boolean).join(' · ');
+});
+test('แบ่งย่อหน้าก่อนสรุป', () => {
+  const { toParagraphs, pdfFlow } = reading(), W = 'โจทก์ จำเลย นายจ้าง ลูกจ้าง ต้องร่วมรับผิด ในผลแห่งละเมิด ซึ่งได้กระทำไป ในทางการที่จ้างนั้น บุคคลภายนอก ผู้เสียหาย เรียกค่าสินไหมทดแทน ได้เต็มจำนวน ศาลฎีกาเห็นว่า ไม่เป็นเหตุสุดวิสัย'.split(' ');
+  const word = (i, k) => W[(i * 7 + k * 5 + (i * k) % 11) % W.length], P = Array.from({ length: 24 }, (_, i) => Array.from({ length: 9 + (i * 5) % 17 }, (_, k) => word(i, k)).join(''));
+  const wrap = (t, n) => t.match(new RegExp(`.{1,${n}}`, 'g')), same = (n, raw) => { const g = toParagraphs(raw).paras.map(x => x.replace(/\s+/g, '')), hit = P.filter(p => g.includes(p)).length; return hit >= P.length - 1 ? '' : `${n}: ตรง ${hit}/${P.length} ย่อหน้า (ได้ ${g.length})`; };
+  // PDF: ตำแหน่งของบรรทัดบนกระดาษบอกว่าย่อหน้าเริ่มตรงไหน
+  let y = 800; const items = (indent, gap) => P.flatMap(p => { y -= gap; return wrap(p, 90).map((t, i) => ({ str: t, hasEOL: true, transform: [15, 0, 0, 15, 70 + (i ? 0 : indent), y -= 22] })); });
+  return [same('Word', P.join('\n\n')), same('ตัดบรรทัด มีบรรทัดว่างระหว่างย่อหน้า', P.map(p => wrap(p, 90).join('\n')).join('\n\n')), same('PDF ย่อหน้าเข้าไป', pdfFlow(items(36, 0))), same('PDF เว้นระยะระหว่างย่อหน้า', pdfFlow(items(0, 14)))].filter(Boolean).join(' · ');
+});
+
+// 7. สรุปด้วย AI: เลขที่บันทึกตกหล่นต้องถูกเติม และคำขอที่เขียนต่อต้องไม่แก้ประวัติ
+test('เติมเลขฎีกาและมาตราที่บันทึกสกัดตกไป', () => {
+  const { lostRefs_ } = vm.runInNewContext(gs + '\n({ lostRefs_ });', {});
+  const t = lostRefs_('[หน้า 3]\nมาตรา 421 การใช้สิทธิซึ่งมีแต่จะให้เกิดเสียหายแก่บุคคลอื่น เป็นการอันมิชอบด้วยกฎหมาย\nดูมาตรา ๔๓๗ ด้วย\n\n[หน้า 4]\nฎีกาที่ 1942/2555 ลูกจ้างแวะเยี่ยมเพื่อน และคำพิพากษาศาลฎีกาที่ 100/2540 วางหลักไว้', '- ฎีกา 100/40 วางหลัก [หน้า 4]');
+  return /มาตรา 421.*\[หน้า 3\]/.test(t) && /1942\/2555.*\[หน้า 4\]/.test(t) && !/- ฎีกา 100/.test(t) && !/- มาตรา 437/.test(t) && lostRefs_('มาตรา 420 ก', 'มาตรา 420') === '' ? '' : t;
+});
+test('คำขอเขียนต่อของ AI', () => {
+  const sent = [], ok = { getResponseCode: () => 200, getContentText: () => JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'ก' }] }) };
+  const { callClaude_ } = vm.runInNewContext(gs + '\n({ callClaude_ });', { PropertiesService: { getScriptProperties: () => ({ getProperty: k => k === 'ANTHROPIC_API_KEY' ? 'x' : null }) }, UrlFetchApp: { fetch: (u, r) => { sent.push(JSON.parse(r.payload)); return ok; } } });
+  const doc = [{ type: 'document', source: { type: 'text', media_type: 'text/plain', data: 'ก' }, cache_control: { type: 'ephemeral' } }, { type: 'text', text: 'ข' }], t = n => Array.from({ length: n }, (_, i) => [{ type: 'text', text: 'ตอน ' + i }]);
+  for (let n = 0; n < 7; n++) callClaude_(doc, { system: 's', turns: t(n), cache: true, effort: n ? undefined : 'low' });
+  const marks = q => JSON.stringify(q).split('cache_control').length - 1, bare = q => JSON.stringify(q.messages.map(m => [m.role, [].concat(typeof m.content === 'string' ? { type: 'text', text: m.content } : m.content).map(b => { const c = { ...b }; delete c.cache_control; return c; })]));
+  return sent[0].output_config.effort === 'low' && sent[1].output_config.effort === 'medium' && sent.every((q, i) => marks(q) <= 4 && (!i || bare(q).startsWith(bare(sent[i - 1]).slice(0, -1)))) ? '' : 'ประวัติเปลี่ยน หรือจุดจำเกิน 4';
+});
+
 if (bad.length) { console.error('\nไม่ผ่าน ' + bad.length + ' ข้อ\n- ' + bad.join('\n- ')); process.exit(1); }
 console.log('\nผ่านทั้งหมด');

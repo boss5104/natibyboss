@@ -2772,7 +2772,7 @@ button,a,label,select,input,.dropzone{touch-action:manipulation}
  * ===================================================================== */
 // เวอร์ชันหน้าเว็บ — ตอน deploy ขึ้น GitHub Pages ระบบจะต่อท้ายด้วยรหัส commit ให้เอง (เช่น 1.3.0+a1b2c3d)
 // ทุกเครื่องที่เปิดหน้าเว็บค้างไว้จะเปลี่ยนเป็นเวอร์ชันใหม่เองเมื่อว่าง (Upd) · แก้เลขนี้พร้อมเพิ่มรายการใน RELEASES เมื่อมีของใหม่ให้ผู้ใช้เห็น
-const STATIC_VERSION = '4.8.1';
+const STATIC_VERSION = '4.9.0';
 const CLIENT_VERSION = STATIC_VERSION;
 // เวอร์ชัน API ขั้นต่ำของ Code.gs ที่หน้าเว็บนี้ต้องใช้ (เพิ่มเลขเฉพาะเมื่อเปลี่ยนวิธีคุยกับเซิร์ฟเวอร์)
 const REQUIRED_API = 4;
@@ -3570,6 +3570,11 @@ const Upd = {
 
 /** สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน: [ไอคอน, หัวข้อ, รายละเอียด, หน้าที่เปิดไป, 1 = เห็นเฉพาะผู้ดูแล] */
 const RELEASES = [
+  ['4.9.0', [
+    ['book', 'สรุปแบบสกัดอัตโนมัติแม่นขึ้น', 'ไม่เอาคนละย่อหน้ามาต่อกัน ตัดคำคุยของผู้บรรยายออก และจับอายุความที่เขียนว่า "ปีหนึ่ง" ได้ กดอัปเดตสรุปเดิมเพื่อใช้แบบใหม่', 'digest'],
+    ['file', 'อ่าน PDF ภาษาไทยถูกขึ้น', 'คำอย่าง ท่าน ว่า ค่า หน้า ไม่เพี้ยนเป็นสระอำ และค้นคำว่า ผู้ รู้ เจอในไฟล์ที่เก็บตัวอักษรสลับลำดับ', 'lectures'],
+    ['check', 'แก้เลขหน้าที่อ้างผิดให้เอง', 'หลัง AI เขียนสรุป ระบบเทียบเลขมาตรา ฎีกา และระยะเวลากับไฟล์ แล้วแก้ก่อนบันทึก', 'digest'],
+    ['database', 'วาง Code.gs 2.10.0', 'AI อ่านพร้อมกัน 3 ตอน วิชาที่ไฟล์ไม่ยาวอ่านข้อความเต็มโดยไม่ผ่านบันทึกย่อ และให้ AI แก้เฉพาะบรรทัดที่เลขไม่ตรง ถ้ายังไม่วาง เว็บใช้วิธีเดิมต่อได้', 'settings', 1]]],
   ['4.8.1', [
     ['cards', 'กดคะแนนการ์ดผิด แก้ได้', 'ปุ่มแก้ใบก่อนหน้า (หรือ Backspace) คืนกำหนดทบทวนเดิม แล้วให้คะแนนใหม่ได้', 'review'],
     ['keyboard', 'คีย์ลัดใช้ได้ตอนแป้นเป็นภาษาไทย', 'ไม่ต้องสลับภาษาก่อน ทั้งหน้าเว็บ ตัวอ่านไฟล์ และการให้คะแนนการ์ด', 'settings'],
@@ -3700,6 +3705,34 @@ function pageUnreadable(t) {
   if (s.length < 60) return false;
   return (s.match(/[ก-๛A-Za-z0-9.,()“”"'/:;\-–%]/g) || []).length / s.length < .6;
 }
+/** ข้อความของหน้า PDF พร้อมร่องรอยย่อหน้าตามที่เห็นบนกระดาษ: บรรทัดที่ย่อเข้าไปขึ้นต้นด้วยช่องว่าง 3 ตัว และเว้นบรรทัดว่างตรงที่ระยะห่างกว้างกว่าปกติ
+ *  ไฟล์ PDF เก็บแต่ตำแหน่ง ไม่ได้บอกว่าย่อหน้าจบตรงไหน ถ้าไม่เก็บไว้ตอนนี้ ตัวสรุปจะเอาคนละย่อหน้ามาต่อกัน */
+function pdfFlow(items) {
+  const L = []; let c = null;
+  items.forEach(it => {
+    const s = it.str || '', m = it.transform;
+    if (!c) c = { t: '', x: null, y: 0, h: 0 };
+    if (c.x === null && s.trim() && m) { c.x = m[4]; c.y = m[5]; c.h = Math.hypot(m[2], m[3]); c.flat = Math.abs(m[1]) < .01; }
+    c.t += s;
+    if (it.hasEOL) { L.push(c); c = null; }
+  });
+  if (c) L.push(c);
+  const plain = () => L.map(l => l.t).join('\n') + (items.length && items[items.length - 1].hasEOL ? '\n' : '');
+  const T = L.filter(l => l.x !== null && l.flat && l.t.trim().length > 12);
+  if (T.length < 6) return plain();
+  // ขอบซ้าย = ตำแหน่งที่บรรทัดเริ่มมากที่สุด · ระยะบรรทัด = ค่ากลางของระยะที่ติดกัน
+  const at = new Map(); T.forEach(l => { const k = Math.round(l.x / 4); at.set(k, (at.get(k) || 0) + 1); });
+  const edge = [...at].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0] * 4;
+  const gaps = T.slice(1).map((l, i) => T[i].y - l.y).filter(g => g > 2).sort((a, b) => a - b), gap = gaps.length ? gaps[Math.floor(gaps.length * .4)] : 0;
+  let last = null;
+  L.forEach(l => {
+    if (l.x === null || !l.flat) return;
+    const inset = l.x - edge; if (inset > 10 && inset < 130) l.t = '   ' + l.t.trimStart();
+    if (last && gap && last.y - l.y > gap * 1.35 && last.y - l.y < gap * 4 && l.h < gap * 1.6) l.t = '\n' + l.t;
+    last = l;
+  });
+  return plain();
+}
 /**
  * อ่านไฟล์ให้ครบทุกหน้า คืน { text, info }
  * info = { v, k: ชนิด, n: จำนวนหน้า, bad: หน้าที่ไม่มีข้อความ, blank: หน้าว่างจริง, err: หน้าที่อ่านผิดพลาด, at }
@@ -3716,7 +3749,7 @@ async function readDocument(file, onPage) {
         let t = '';
         try {
           const pg = await pdf.getPage(i), tc = await pg.getTextContent();
-          t = fixThai(lostMarks(tc.items.map(it => (it.str || '') + (it.hasEOL ? '\n' : '')).join('')).replace(/[\u0000-\u0009\u000B-\u001F]/g, c => c === '\t' || c === '\f' || c === '\r' ? ' ' : ''));
+          t = fixThai(lostMarks(pdfFlow(tc.items)).replace(/[\u0000-\u0009\u000B-\u001F]/g, c => c === '\t' || c === '\f' || c === '\r' ? ' ' : ''));
           pg.cleanup();
         } catch (e) { err.push(i); console.warn('อ่านหน้า ' + i + ' ไม่ได้', e); }
         if (pageUnreadable(t)) bad.push(i);
@@ -4066,6 +4099,9 @@ const LOST = [
   ['ั0([นงวม])', 'ั้$1'], ['ึ0น', 'ึ้น'], ['ึ0ง', 'ึ่ง'], ['ิ0([นว])', 'ิ้$1'], ['ิ0([งม])', 'ิ่$1'], ['ี0', 'ี่'], ['ื0', 'ื่']
 ].map(([re, w]) => [new RegExp(re.replace(/0/g, '\\u0000'), 'g'), w]);
 const lostMarks = t => { if (!t.includes('\u0000')) return t; LOST.forEach(([re, w]) => { t = t.replace(re, w); }); return t; };
+/** พยัญชนะ + วรรณยุกต์ตรงนี้ตามด้วย ำ ได้ไหม (น้ำ ซ้ำ ต่ำ รุกล้ำ ค้ำประกัน) นอกนั้นเป็น า (ท่าน ว่า ค่า หน้า ต่าง) */
+const AM_WORD = /(?:(?:^|[^หเแโ])น้|(?:^|[^เแโ])(?:ต่(?=~(?:[^ง]|$))|ซ้(?=~(?:[^ย]|$))|ย้(?=~(?:[^ย]|$)))|สม่|คว่|ปล้|ขย้|ฉ่|(?:ล่วง|เหลื่อม|ก้าว|รุก|ลึก)ล้|(?:พลบ|หัว|ตอน|มื้อ|ยาม|เวลา|ย่ำ)ค่|ค่(?=~(?:คืน|มืด))|(?:ฟก|บอบ)ช้|ช้(?=~(?:ใจ|เลือด|ชอก))|ควบกล้|กล้(?=~กลืน)|ร่(?=~(?:รวย|เรียน|ไห้|ไร))|พร่(?=~(?:เพรื่อ|สอน|บ่น))|ดื่มด่|คร่(?=~(?:ครวญ|ครึ|เคร่ง|หวอด))|ย่(?=~(?:ยี|แย่|ค่))|ห้(?=~หั่น)|ก้(?=~กึ่ง)|อ้(?=~อึ้ง)|ค้(?=~(?:ประกัน|จุน|ยัน|คอ)))(?=~)/;
+const amWord = (all, i, a, end) => AM_WORD.test(all.slice(Math.max(0, i - 7), i) + a + '~' + all.slice(end, end + 7));
 function fixThai(t) {
   t = String(t || '');
   if (/[ก-ฮ]/.test(t)) t = t.replace(/ÿ/g, 'ส'); // PDF จาก Word บางรุ่นเก็บ "ส" ไว้ที่รหัสของ ÿ
@@ -4074,7 +4110,12 @@ function fixThai(t) {
     .replace(/([ก-ฮ]) ([\u0E48-\u0E4B])า/g, '$1$2ำ')
     .replace(/([ก-ฮ][\u0E48-\u0E4B]?) +([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])/g, '$1$2')
     .replace(/\u0E4D([\u0E48-\u0E4B]?) ?า/g, '$1ำ').replace(/([\u0E48-\u0E4B])\u0E4D ?า/g, '$1ำ')
-    .replace(/([ก-ฮ][\u0E48-\u0E4B]?) [าำ]/g, '$1ำ');
+    .replace(/([ก-ฮ][\u0E48-\u0E4B]?) ำ/g, '$1ำ')
+    .replace(/([\u0E48-\u0E4C]) ?([\u0E31\u0E34-\u0E3A])/g, '$2$1'); // บางไฟล์เก็บวรรณยุกต์ก่อนสระ ตาเห็นเหมือนกันแต่ค้นคำว่า "ผู้" "รู้" ไม่เจอ
+  // "ค่ า" เป็นได้ทั้ง ำ ที่หัวหาย (ไฟล์จาก Word) และ า ที่แค่ถูกเว้นห่าง (ไฟล์จาก Google Docs หรือ Chrome ซึ่งยังมี ำ ปกติอยู่ในหน้า)
+  const am = (t.match(/ำ/g) || []).length, kept = am > 2 && am > (t.match(/[ก-ฮ] า/g) || []).length;
+  t = t.replace(/([ก-ฮ]) า/g, '$1ำ').replace(/([ก-ฮ][\u0E48-\u0E4B]) า/g, (m, a, i, all) => a + (!kept || amWord(all, i, a, i + m.length) ? 'ำ' : 'า'));
+  if (/(?:^|[^ค])ว่ำ|ท่ำน|หน้ำ|เ[ก-ฮ]{1,2}[่้]ำ/.test(t)) t = t.replace(/([ก-ฮ][\u0E48-\u0E4B])ำ/g, (m, a, i, all) => amWord(all, i, a, i + m.length) ? m : a + 'า'); // ข้อความที่บันทึกไว้ก่อนแก้ข้อนี้
   t = joinSplit(t);
   AM_FIX.forEach(([re, to]) => { t = t.replace(re, to); });
   return t.replace(/(รา)?คา(พิพากษา|ฟ้อง|ให้การ|สั่ง|ร้อง|ขอท้าย)/g, (m, ra, w) => ra ? m : 'คำ' + w)
@@ -4180,26 +4221,33 @@ function clipTh(s, n) {
 }
 /** ข้อความดิบ → ย่อหน้า: ตัดหัว/ท้ายกระดาษที่ซ้ำทุกหน้า เลขหน้า และต่อบรรทัดที่ถูกตัดกลางประโยค */
 function toParagraphs(raw) {
-  const lines = [], pg = [];
-  thaiDigits(fixThai(raw)).replace(/\r\n?/g, '\n').split(PAGE_BREAK).forEach((t, p) => { if (p) { lines.push(''); pg.push(p + 1); } t.split('\n').forEach(l => { lines.push(l.replace(/[ \t]+/g, ' ').trim()); pg.push(p + 1); }); });
+  const lines = [], pg = [], turn = new Set(), dent = new Set(), paged = String(raw).includes(PAGE_BREAK); // turn = บรรทัดว่างที่มาจากการขึ้นหน้าใหม่ · dent = บรรทัดที่ย่อหน้าเข้าไป
+  thaiDigits(fixThai(raw)).replace(/\r\n?/g, '\n').split(PAGE_BREAK).forEach((t, p) => { if (p) { turn.add(lines.length); lines.push(''); pg.push(p + 1); } t.split('\n').forEach(l => { if (/^[ \t]{3,}\S/.test(l)) dent.add(lines.length); lines.push(l.replace(/[ \t]+/g, ' ').trim()); pg.push(p + 1); }); });
   const key = l => l.replace(/\d+/g, '#').replace(/\s+/g, '');
   const freq = new Map();
   lines.forEach(l => { if (l && l.length <= 90) { const k = key(l); freq.set(k, (freq.get(k) || 0) + 1); } });
-  const lens = lines.filter(l => l.length > 20).map(l => l.length).sort((a, b) => a - b);
+  const wide = l => l.length - (l.match(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g) || []).length; // ความกว้างที่เห็นจริง (สระบน ล่าง และวรรณยุกต์ไม่กินที่)
+  const lens = lines.map(wide).filter(n => n > 20).sort((a, b) => a - b);
   const p85 = lens.length ? lens[Math.floor(lens.length * .85)] : 0;
-  const wrapped = p85 > 0 && p85 < 170; // บรรทัดยาวพอ ๆ กัน = ข้อความถูกตัดตามความกว้างหน้ากระดาษ
+  // บรรทัดยาวพอ ๆ กัน = ข้อความถูกตัดตามความกว้างหน้ากระดาษ ถ้ามีบรรทัดที่ยาวกว่านั้นมากปนอยู่ แปลว่าหนึ่งบรรทัดคือหนึ่งย่อหน้า
+  const long = lines.map((l, i) => wide(l) > p85 * .72 ? i : -1).filter(i => i >= 0 && i + 1 < lines.length), tight = long.filter(i => lines[i + 1] && !turn.has(i + 1)).length / Math.max(1, long.length);
+  const full = lens.filter(n => n >= p85 * .85 && n <= p85 * 1.12).length / Math.max(1, lens.length);
+  const wrapped = p85 > 0 && p85 < 150 && lens[Math.floor(lens.length * .96)] <= p85 * 1.35 && (tight >= .3 || (paged && full >= .55)); // ไฟล์ Word คั่นทุกย่อหน้าด้วยบรรทัดว่าง จึงไม่มีบรรทัดที่ติดกัน และความยาวไม่เท่ากัน
+  const gapEnds = tight >= .3; // บรรทัดในย่อหน้าติดกัน บรรทัดว่างจึงแปลว่าจบย่อหน้า (ถ้าเว้นทุกบรรทัด บรรทัดว่างไม่บอกอะไร)
+  const dl = long.filter(i => dent.has(i)), dents = dl.length > 2 && dl.filter(i => lines[i + 1] && !dent.has(i + 1)).length >= dl.length * .6; // ย่อหน้าเฉพาะบรรทัดแรก (ไม่ใช่เยื้องทั้งก้อน)
   const pageNo = l => /^[-–—\s]*(?:หน้า(?:ที่)?\s*)?\d{1,4}(?:\s*(?:\/|จาก)\s*\d{1,4})?[-–—\s]*$/.test(l);
+  const edge = i => { for (const d of [-1, 1]) { let j = i + d; while (lines[j] === '' && !turn.has(j)) j += d; if (j < 0 || j >= lines.length || turn.has(j) || pageNo(lines[j])) return true; } return false; }; // บรรทัดว่างที่หัวหรือท้ายหน้า ย่อหน้าอาจยังไม่จบ
   const byPage = i => { for (const d of [-1, 1]) { let j = i + d; while (lines[j] === '') j += d; if (lines[j] && pageNo(lines[j])) return true; } return false; };
   const out = [], marks = []; let cur = '', mk = [], prevLen = 0, dropped = 0; // marks[i] = [[ตำแหน่งในย่อหน้า, เลขหน้า], …]
   const flush = () => { if (cur.trim()) { out.push(cur.trim()); marks.push(mk); } cur = ''; };
   lines.forEach((l, i) => {
-    if (!l) { if (!wrapped || prevLen < p85 * .72) flush(); return; }
+    if (!l) { if (!wrapped || prevLen < p85 * .8 || (gapEnds && !turn.has(i) && !edge(i))) flush(); return; }
     if (pageNo(l)) { dropped++; return; }
     if (l.length <= 90 && (freq.get(key(l)) >= 5 || (freq.get(key(l)) >= 2 && byPage(i))) && !RX.qStart.test(l) && !RX.aStart.test(l) && !/มาตรา|ฎีกา/.test(l)) { dropped++; return; }
-    const starts = RX.qStart.test(l) || RX.aStart.test(l) || /^(?:มาตรา\s*\d|[-•●▪◦*]|\(?\d{1,2}(?:\.\d{1,2})*[.)]\s|\([ก-ฮ]\)|บทที่|หมวด|ส่วนที่|ลักษณะ\s?\d|ครั้งที่|คำพิพากษา|ฎีกาที่|หลักกฎหมาย|ข้อสังเกต|ข้อควรระวัง|ข้อยกเว้น|หมายเหตุ|อนึ่ง|สรุป|ตัวอย่าง|#)/.test(l);
-    if (!cur || !wrapped || starts || prevLen < p85 * .72) { flush(); cur = l; mk = [[0, pg[i]]]; }
-    else { if (mk[mk.length - 1][1] !== pg[i]) mk.push([cur.length, pg[i]]); cur += (/[0-9A-Za-z.,)]$/.test(cur) || /^(?:[0-9A-Za-z(“"]|แต่|ดังนั้น|อย่างไรก็|หาก|ถ้า|เมื่อ|ส่วน|ทั้งนี้|จึง|เดี๋ยว|นอกจากนี้|ศาลฎีกา|เว้นแต่|ซึ่ง)/.test(l) ? ' ' : '') + l; }
-    prevLen = l.length;
+    const starts = (dents && dent.has(i)) || RX.qStart.test(l) || RX.aStart.test(l) || /^(?:มาตรา\s*\d|[-•●▪◦*]|\(?\d{1,2}(?:\.\d{1,2})*[.)]\s|\([ก-ฮ]\)|บทที่|หมวด|ส่วนที่|ลักษณะ\s?\d|ครั้งที่|คำพิพากษา|ฎีกาที่|หลักกฎหมาย|ข้อสังเกต|ข้อควรระวัง|ข้อยกเว้น|หมายเหตุ|อนึ่ง|สรุป|ตัวอย่าง|#)/.test(l);
+    if (!cur || !wrapped || starts || prevLen < p85 * .8) { flush(); cur = l; mk = [[0, pg[i]]]; }
+    else { if (mk[mk.length - 1][1] !== pg[i]) mk.push([cur.length, pg[i]]); cur += (/(?:[0-9A-Za-z.,)]|นะ|ครับ|ค่ะ|คะ)$/.test(cur) || /^(?:[0-9A-Za-z(“"]|แต่|ดังนั้น|อย่างไรก็|หาก|ถ้า|เมื่อ|ส่วน|ทั้งนี้|จึง|เดี๋ยว|นอกจากนี้|ศาลฎีกา|เว้นแต่|ซึ่ง|ตรงนี้|สวัสดี)/.test(l) ? ' ' : '') + l; }
+    prevLen = wide(l);
   });
   flush();
   return { paras: out, marks, dropped };
@@ -4256,6 +4304,9 @@ const shingles = t => { const s = t.replace(/[^ก-๙A-Za-z0-9]/g, ''), o = new
 /** ชิงเกิลของข้อความเลื่อนทีละตัวอักษร ใช้เทียบกับชุดที่เก็บทีละสองตัว จึงไม่พลาดเพราะตำแหน่งเหลื่อม */
 const shinglesAll = t => { const s = t.replace(/[^ก-๙A-Za-z0-9]/g, ''), o = new Set(); for (let i = 0; i + 6 <= s.length; i++) o.add(s.substr(i, 6)); return o; };
 
+/** ตัดวลีที่ผู้บรรยายคุยกับห้องเรียน (ทักทาย นัดพัก ชวนจด) ออกจากประโยค วลีที่มีเลขมาตรา ฎีกา หลักกฎหมาย หรือพูดถึงการออกสอบยังอยู่ครบ */
+const TALK = /สวัสดี|ขอบคุณ|ขอให้(?:ท่าน|ทุกท่าน|ทุกคน|นักศึกษา)|คิดตาม|(?:รีบ|ค่อย)จด|จด(?:ตาม|ไว้|ทัน)|(?:ผม|ดิฉัน|อาจารย์)เคยเล่า|สมัย(?:ที่)?(?:ผม|ดิฉัน|อาจารย์)|เล่าให้ฟัง|พักกัน|พักสัก|ว่ากันต่อ|(?:มา)?พูดคุยกัน|มีคำถาม|มาถาม(?:ได้|ที่)|(?:หน้า|หลัง)ห้อง|เปิด(?:เอกสาร|ตัวบท)|ตามไปด้วย|ได้ยิน(?:ไหม|มั้ย|ชัด)|ไมโครโฟน|ส่งข้อความ/;
+const noTalk = t => !TALK.test(t) ? t : t.split(' ').filter(w => !TALK.test(w) || /มาตรา|ฎีกา|ม\.\s?\d/.test(w) || RX.emph.test(w) || RX.hot.test(w) || (w.match(RX.rule) || []).length > 1).join(' ');
 /** ตัดคำลงท้ายแบบพูด */
 const noPolite = s => String(s || '').replace(/\s*นะ(?:ครับ|คะ|ค่ะ)|\s*(?:ครับ|ค่ะ)(?=[\s,.)”"]|$)/g, '');
 const Digest = {
@@ -4287,8 +4338,8 @@ const Digest = {
           continue;
         }
         let pos = 0;
-        for (const t of splitUnits(para)) {
-          const from = at(pi, pos); pos += t.length + 1;
+        for (const x of splitUnits(para)) {
+          const from = at(pi, pos), t = noTalk(x); pos += x.length + 1;
           idx++;
           if (t.length < 24) continue;
           if (t.includes(UNREAD)) { R.garbled++; continue; } // ประโยคขาดกลางเพราะฟอนต์ในไฟล์ ไม่เอามาสรุป
@@ -4401,7 +4452,7 @@ const Digest = {
         // ตัวบทที่เกริ่นชื่อเรื่องก่อน เช่น "เรื่องป้องกัน มาตรา 68 ผู้ใดจำต้อง…"
         || paras[i].match(/มาตรา\s*(\d{1,4}(?:\/\d{1,3})?(?:\s*(?:ทวิ|ตรี|จัตวา))?)\s*(?:บัญญัติ(?:ไว้)?(?:ว่า)?|วางหลัก(?:ไว้)?(?:ว่า)?|\[\d+\]|["“”:])*\s*((?:ผู้ใด|บุคคลใด|บุคคลจะ).{25,})$/);
       if (!m || /^(?:และ|หรือ|ถึง|,|นี้|ดังกล่าว|ประกอบ|วรรค|มาตรา|ดัง|เป็นบทบัญญัติ|มิได้)/.test(m[2]) || RX.intro.test(m[2]) || m[2].includes(UNREAD)) continue;
-      let body = noPolite(m[2]);
+      let body = noPolite(noTalk(m[2]));
       for (let j = i + 1; j < paras.length && j < i + 9 && body.length < 1200; j++) { if (!/^\(\d+\)/.test(paras[j])) break; body += ' ' + paras[j]; }
       const k = dft + '|' + m[1].replace(/\s+/g, ' ').trim();
       if (!R.sections.has(k) || R.sections.get(k).t.length < Math.min(body.length, 200)) R.sections.set(k, { t: body, from: at(i) });
@@ -4458,7 +4509,7 @@ const DG_KEYS = [['rank', /^🎯|ควรเน้น|แนวโน้ม(?:�
 const TP_H = { gist: 'จำง่าย ๆ', rule: 'หลัก', elem: 'องค์ประกอบ', exc: 'ข้อยกเว้น / จุดที่มักพลาด', time: 'ระยะเวลา', dika: 'ฎีกา', ask: 'ออกสอบแบบไหน', ans: 'แนวเขียนตอบ', more: 'รายละเอียดเพิ่ม', why: 'อธิบายให้เข้าใจ' };
 const TP_KEYS = [['why', /^อธิบายให้เข้าใจ|^อธิบายเพิ่ม/], ['gist', /^จำง่าย|^เข้าใจง่าย|^สรุปสั้น/], ['more', /^รายละเอียดเพิ่ม|^อ่านเพิ่ม/], ['ask', /^(?:มัก)?ออกสอบ(?:แบบ|ยังไง|อย่างไร)|^มักถาม/], ['ans', /^แนว(?:การ)?เขียนตอบ|^แนวตอบ/], ['elem', /^องค์ประกอบ|^หลักเกณฑ์/], ['exc', /^ข้อยกเว้น|^จุดที่มัก|^จุดหลอก|^ข้อสังเกต|^ข้อควรระวัง/], ['time', /^ระยะเวลา|^อายุความ|^กำหนดเวลา/], ['dika', /^ฎีกา|^แนวฎีกา/], ['rule', /^หลัก/]];
 const tpKey = h => (TP_KEYS.find(([, re]) => re.test(h)) || [''])[0];
-const LOCAL_MODEL = 'สกัดอัตโนมัติ (ไม่ใช้ AI)', LOCAL_V = LOCAL_MODEL + ' · รูปแบบ 5';
+const LOCAL_MODEL = 'สกัดอัตโนมัติ (ไม่ใช้ AI)', LOCAL_V = LOCAL_MODEL + ' · รูปแบบ 6';
 const dgKey = h => (DG_KEYS.find(([, re]) => re.test(h)) || [''])[0];
 /** สรุปที่ใช้หัวข้อมาตรฐาน (ขึ้นต้นด้วยสัญลักษณ์ใน DG_H) จัดหน้าเป็นสมุดโน้ตได้ แม้ไม่ใช่สรุปรวมทั้งวิชา */
 const hasNoteHeads = el => [...el.children].some(h => h.tagName === 'H2' && /^(?:🎯|⚡|📖|📝|⚖|⏱|⚠|§)/u.test(h.textContent.trim()) && dgKey(h.textContent.trim()));
@@ -4834,6 +4885,14 @@ const Verify = {
     });
     return L;
   },
+  /** เลขนี้อยู่ในหน้าที่อ้าง (±1 หน้า) ไหม · ดูหน้านั้นตรง ๆ เพราะมาตราที่กล่าวถึงบ่อยพบได้หลายร้อยหน้า */
+  onPage(x, q, ref) {
+    if (!x) return false;
+    const has = p => ref.sec ? this.hasSec(p, ref.no) : this.hasDika(p, ref.no);
+    if (!q.pg || !x.paged) return x.pages.some(has);
+    for (let p = Math.max(1, q.pg - 1); p <= Math.min(x.pages.length, q.to + 1); p++) if (has(x.pages[p - 1])) return true;
+    return false;
+  },
   find(idx, ref, max) {
     const hits = [];
     for (const x of idx) for (let p = 0; p < x.pages.length; p++) if (ref.sec ? this.hasSec(x.pages[p], ref.no) : this.hasDika(x.pages[p], ref.no)) { hits.push([x, x.paged ? p + 1 : 0]); if (hits.length >= (max || 60)) return hits; }
@@ -4866,7 +4925,7 @@ const Verify = {
         V.n++;
         if (!seen.has(r.r)) seen.set(r.r, this.find(idx, r));
         const hits = seen.get(r.r); let st = 'ok', at = '';
-        const near = cites.some(q => hits.some(([x, p]) => x.f.id === q.id && (!q.pg || !p || (p >= q.pg - 1 && p <= q.to + 1))));
+        const near = cites.some(q => this.onPage(by.get(q.id), q, r));
         if (!near) {
           const scanCite = cites.some(q => { const x = by.get(q.id); if (!q.pg) return unreadable(x) || !!(x && x.unread.size); for (let p = q.pg; p <= Math.min(q.to, q.pg + 60); p++) if (unreadable(x, p)) return true; return false; });
           if (hits.length) { if (cites.length && !scanCite) { st = 'page'; at = hits[0][0].f.id + '/' + (hits[0][1] || ''); } }
@@ -5111,6 +5170,141 @@ const Edit = {
   }
 };
 
+/** สารบัญเลขมาตราและฎีกาที่โปรแกรมนับจากต้นฉบับ "มาตรา: 420 F1:3,5 F2:7 · …" ให้ AI ใช้กันตกหล่นและเลือกเลขหน้า (ไฟล์เรียงตาม F1, F2, …) */
+async function numIndex(files, max) {
+  max = max || 9000;
+  try {
+    const idx = await Verify.load(files), S1 = new Map(), D1 = new Map();
+    const add = (m, k, i, p) => { const e = m.get(k) || { n: 0, at: new Map() }; e.n++; if (!e.at.has(i)) e.at.set(i, []); if (p) e.at.get(i).push(p); m.set(k, e); };
+    idx.forEach((x, i) => x.pages.forEach((p, n) => {
+      const pg = x.paged ? n + 1 : 0, sub = new Set();
+      [...p.dikas].filter(k => k.includes('-')).forEach(k => Verify.dikaKeys(k).slice(1).forEach(y => sub.add(y))); // เลขที่แตกจากช่วง 1234-1236/2560
+      p.secs.forEach(k => add(S1, k, i, pg)); p.dikas.forEach(k => { if (!sub.has(k)) add(D1, k, i, pg); });
+    }));
+    const row = ([k, e], cap) => { let left = cap; return k + [...e.at].map(([i, l]) => { if (left <= 0) return ''; const t = l.slice(0, left); left -= Math.max(1, t.length); return ` F${i + 1}${t.length ? ':' + t.join(',') : ''}`; }).join('') + (e.n > cap ? ' …' : ''); };
+    const take = (m, cap, room) => { const out = []; let n = 0; for (const e of [...m].sort((a, b) => b[1].n - a[1].n)) { const t = row(e, cap); if ((n += t.length + 3) > room) break; out.push([e[0], t]); } return out.sort((a, b) => parseFloat(a[0]) - parseFloat(b[0])).map(x => x[1]).join(' · '); };
+    const d = take(D1, 3, max * .5), m = take(S1, 6, max - d.length);
+    return [m && 'มาตรา: ' + m, d && 'ฎีกา: ' + d].filter(Boolean).join('\n');
+  } catch (e) { console.warn('ทำสารบัญเลขไม่ได้', e); return ''; }
+}
+/* =====================================================================
+ * แก้เลขที่ไม่ตรงต้นฉบับก่อนบันทึก: เลขหน้าแก้ด้วยโค้ด เลขมาตรา ฎีกา และระยะเวลาให้ AI เทียบเฉพาะบรรทัดที่มีปัญหากับหน้าจริง
+ *   ทุกบรรทัดที่ AI แก้ต้องผ่านการตรวจซ้ำ ถ้าไม่ดีขึ้นหรือทำเลขที่ถูกอยู่แล้วหายไป ใช้บรรทัดเดิม
+ * ===================================================================== */
+const DUR_NUM = { ครึ่ง: '0.5', หนึ่ง: '1', สอง: '2', สาม: '3', สี่: '4', ห้า: '5', หก: '6', เจ็ด: '7', แปด: '8', เก้า: '9', สิบ: '10', สิบห้า: '15', ยี่สิบ: '20', สามสิบ: '30', หกสิบ: '60', เก้าสิบ: '90' };
+const Repair = {
+  LINES: 20, BATCHES: 2, ROOM: 70000,
+  /** ระยะเวลาในข้อความ → Set('1ปี', '30วัน') · "ปีหนึ่ง" "สิบห้าวัน" "๑๕ วัน" ถือว่าเท่ากับตัวเลข */
+  durs(t) {
+    const out = new Set(), w = Object.keys(DUR_NUM).sort((a, b) => b.length - a.length).join('|'), n = x => DUR_NUM[x] || String(Number(x.replace(/,/g, '')));
+    t = thaiDigits(String(t || '')).replace(/\s+/g, '').replace(/25\d\d/g, ' ');
+    let m; const a = new RegExp(`(\\d[\\d,]*|${w})(ปี|เดือน|วัน)(?!ที่)`, 'g'), b = new RegExp(`(ปี|เดือน|วัน)(${w})(?!${w}|ปี|เดือน|วัน)`, 'g');
+    while ((m = a.exec(t))) out.add(n(m[1]) + m[2]);
+    while ((m = b.exec(t))) out.add(n(m[2]) + m[1]);
+    return out;
+  },
+  /** ปัญหาของบรรทัดเดียว: { bad, page, dur: [รายการเลข], ok: [เลขที่ตรง] } */
+  issues(line, c, idx, by, seen) {
+    const o = { bad: [], page: [], dur: [], ok: [] }, cites = citesIn(line); if (c.k === 'qa') return o; // โจทย์แต่งขึ้นได้ ไม่แก้
+    const unread = q => { const x = by.get(q.id); if (!x || x.none) return true; if (!q.pg) return !!x.unread.size; for (let p = q.pg; p <= Math.min(q.to, q.pg + 60); p++) if (x.unread.has(p)) return true; return false; };
+    const scan = cites.some(unread);
+    Verify.refs(line, c.cols).forEach(r => {
+      if (cites.some(q => Verify.onPage(by.get(q.id), q, r))) { o.ok.push(r); return; }
+      if (scan) return; // หน้าสแกนเทียบไม่ได้ ไม่แตะ
+      if (!seen.has(r.r)) seen.set(r.r, Verify.find(idx, r, 400));
+      const hits = seen.get(r.r);
+      if (!hits.length) { if (cites.length || !idx.some(x => x.none || x.unread.size)) o.bad.push(r); } else if (cites.length) o.page.push(r); else o.ok.push(r);
+    });
+    if (cites.length && !scan && cites.every(q => q.pg)) {
+      const near = new Set(); cites.forEach(q => { const x = by.get(q.id); if (x) for (let p = Math.max(1, q.pg - 1); p <= Math.min(x.pages.length, q.to + 1); p++) this.pageDurs(x, p).forEach(d => near.add(d)); });
+      this.durs(stripCites(line).replace(/[*_`]/g, '')).forEach(d => { if (!near.has(d)) o.dur.push(d); });
+    }
+    return o;
+  },
+  pageDurs(x, p) { const g = x.pages[p - 1]; return g.durs || (g.durs = this.durs(g.flat)); },
+  score: o => o.bad.length * 4 + o.page.length + o.dur.length * 2,
+  /** หน้าที่ข้อความใกล้เคียงกับบรรทัดนี้ที่สุดในบรรดาหน้าที่พบเลข */
+  best(line, hits) {
+    const t = Verify.norm(stripCites(line)).replace(/[\s*_`|]+/g, ''), want = []; let top = null;
+    for (let i = 0, step = Math.max(2, Math.floor(t.length / 60)); i + 7 <= t.length; i += step) { const k = t.substr(i, 7); if (/^[ก-๙A-Za-z0-9]{7}$/.test(k)) want.push(k); }
+    if (want.length < 4) return null;
+    hits.forEach(([x, p]) => { const g = x.pages[p ? p - 1 : 0].flat; let n = 0; want.forEach(k => { if (g.includes(k)) n++; }); const sim = n / want.length; if (!top || sim > top.sim) top = { x, p, sim }; });
+    return top;
+  },
+  /** ใส่ลิงก์อ้างอิงต่อจากที่มีอยู่ (หรือแทนอันที่ไม่รองรับเลขใดในบรรทัดเลย) */
+  cite(line, link, wrong) {
+    if (wrong) line = line.replace(wrong, () => link);
+    else { const all = [...line.matchAll(CITE_RE())], last = all[all.length - 1]; line = last ? line.slice(0, last.index + last[0].length) + ' ' + link + line.slice(last.index + last[0].length) : line; }
+    return line;
+  },
+  /** แก้เลขหน้าด้วยโค้ด คืนจำนวนที่แก้ */
+  pages(L, rows, idx, by, seen) {
+    let n = 0; const one = idx.length === 1;
+    rows.forEach(w => {
+      w.o.page.forEach(r => {
+        const line = L[w.c.i], cites = citesIn(line); if (cites.some(q => Verify.onPage(by.get(q.id), q, r))) return; // อ้างอิงที่เพิ่งเติมครอบเลขนี้แล้ว
+        const hits = seen.get(r.r) || [], b = this.best(line, hits);
+        if (!b || !(b.sim >= .3 || hits.length <= 3)) return; // ข้อความตรงกันมาก หรือเลขนี้มีอยู่แค่ไม่กี่หน้า จึงรู้แน่ว่ามาจากไหน
+        const refs = Verify.refs(line, w.c.cols), idle = cites.length === 1 && !refs.some(q => Verify.onPage(by.get(cites[0].id), cites[0], q)) && this.best(line, [[by.get(cites[0].id) || b.x, by.get(cites[0].id) ? cites[0].pg : b.p]]).sim < b.sim * .6;
+        L[w.c.i] = this.cite(line, citeLink(b.x.f, b.p, 0, one), idle ? (line.match(CITE_RE()) || [''])[0] : ''); n++;
+      });
+    });
+    return n;
+  },
+  rows(md, idx, by, seen) { const out = []; Verify.walk(md, (line, c) => { if (c.k === 'rank') return; const o = this.issues(line, c, idx, by, seen); if (this.score(o)) out.push({ c, o }); }); return out; },
+  /** เติมอ้างอิง ตรวจ แก้ แล้วตรวจซ้ำ คืน { md, v, note } · subject ว่าง = ไม่ใช่สรุปจาก AI ตรวจอย่างเดียว · แก้ไม่สำเร็จไม่ทำให้สรุปล้ม */
+  async run(md, files, subject, say) {
+    const first = await Verify.run(md, files, { fill: true }); if (!first.v || !subject) return { md: first.md, v: first.v, note: '' };
+    let pages = 0, L = null; md = first.md; const st = { lines: 0 };
+    try {
+      const got = await Texts.get(files), idx = got.map(({ f, text }) => Verify.index(f, text)), by = new Map(idx.map(x => [x.f.id, x])), seen = new Map(); L = md.split('\n');
+      pages = this.pages(L, this.rows(md, idx, by, seen), idx, by, seen); md = L.join('\n');
+      const rows = this.rows(md, idx, by, seen).sort((a, b) => this.score(b.o) - this.score(a.o));
+      if (rows.length && AI.v210()) await this.ask(L, rows, got, idx, by, seen, subject, say, st);
+    } catch (e) { console.warn('แก้เลขที่ไม่ตรงไม่สำเร็จ', e); }
+    if (L) md = L.join('\n'); const lines = st.lines; // รอบหลังล้มก็ยังได้บรรทัดที่แก้เสร็จแล้ว
+    const v = Verify.check(md, await Verify.load(files).catch(() => []));
+    return { md, v, note: pages || lines ? `แก้ให้ตรงต้นฉบับแล้ว ${[pages && `เลขหน้า ${pages} จุด`, lines && `เนื้อหา ${lines} บรรทัด`].filter(Boolean).join(' ')}` : '' };
+  },
+  async ask(L, rows, got, idx, by, seen, subject, say, st) {
+    for (let b = 0; b < this.BATCHES && rows.length; b++) {
+      const pick = [], want = new Map(), docs = []; let room = this.ROOM; // want: ไฟล์ → หน้าที่ต้องใช้เป็นหลักฐาน
+      const need = (id, p) => { const x = by.get(id); if (!x) return; if (!want.has(id)) want.set(id, new Set()); const w = want.get(id), at = p || 1; if (w.has(at) || at < 1 || at > x.pages.length) return; const len = this.text(got, x, at).length; if (len > room) return; room -= len; w.add(at); };
+      while (rows.length && pick.length < this.LINES && room > 8000) {
+        const w = rows.shift(), line = L[w.c.i]; pick.push(w); await sleep(0); // เทียบได้ถึงพันกว่าหน้าต่อบรรทัด ปล่อยให้หน้าจอตอบสนองระหว่างหา
+        citesIn(line).slice(0, 3).forEach(q => { for (let p = q.pg || 1; p <= Math.min(q.to || 1, (q.pg || 1) + 2); p++) need(q.id, p); });
+        w.o.bad.concat(w.o.page).slice(0, 3).forEach(r => { const t = this.best(line, seen.get(r.r) || []); if (t) need(t.x.f.id, t.p); });
+        // เลขที่ไม่มีในไฟล์ หรือระยะเวลาที่หาไม่พบ: หาหน้าที่พูดเรื่องเดียวกันมาให้เทียบ
+        if (w.o.bad.length || w.o.dur.length) { const t = this.best(line, idx.flatMap(x => x.none ? [] : x.pages.map((_, i) => [x, x.paged ? i + 1 : 0])).slice(0, 1500)); if (t && t.sim > .15) need(t.x.f.id, t.p); }
+      }
+      const order = [...want.keys()].map(id => by.get(id).f);
+      order.forEach(f => { const x = by.get(f.id); docs.push({ title: citeName(f), text: [...want.get(f.id)].sort((a, c) => a - c).map(p => (x.paged ? `[หน้า ${p}]\n` : '') + this.text(got, x, p)).join('\n\n') }); });
+      if (!docs.length) return;
+      // อ้างอิงของไฟล์ที่ไม่ได้แนบไปด้วย (เกินโควตา) ใช้รหัสต่อท้าย AI จึงไม่สับสนกับเอกสารที่แนบ
+      const all = order.concat(got.map(x => x.f).filter(f => !order.includes(f)));
+      const send = t => t.replace(CITE_RE(), (m, l, id, pg) => { const k = all.findIndex(f => f.id === id), q = citesIn(m)[0]; return k < 0 ? '' : `[F${k + 1}${pg ? ':' + pg + (q.to > q.pg ? '-' + q.to : '') : ''}]`; });
+      if (say) say(`เทียบ ${pick.length} บรรทัดที่เลขไม่ตรงกับหน้าต้นฉบับ`);
+      const name = (k, l) => l.length ? k + ' ' + l.map(x => x.r || x).join(', ') : '';
+      const r = await AI.call('repair', { subjectName: subject, docs, items: pick.map((w, i) => ({ i, line: send(L[w.c.i]), bad: [name('ไม่พบในต้นฉบับ:', w.o.bad), name('ไม่อยู่ในหน้าที่อ้าง:', w.o.page), name('ระยะเวลาไม่พบในหน้าที่อ้าง:', w.o.dur)].filter(Boolean).join(' · ') })) });
+      (r.items || []).forEach(x => {
+        const w = pick[x.i]; if (!w) return;
+        const was = L[w.c.i], now = this.accept(was, x.line, all, got.length === 1); if (!now) return;
+        const o = this.issues(now, w.c, idx, by, seen), keep = new Set(Verify.refs(now, w.c.cols).map(q => q.r));
+        if (this.score(o) < this.score(w.o) && w.o.ok.every(q => keep.has(q.r))) { L[w.c.i] = now; st.lines++; }
+      });
+    }
+  },
+  text(got, x, p) { const g = got.find(y => y.f.id === x.f.id); if (!g) return ''; g.pg = g.pg || (x.paged ? g.text.split(PAGE_BREAK) : [g.text]); return String(g.pg[p - 1] || '').trim().slice(0, 9000); },
+  /** บรรทัดใหม่ต้องเป็นบรรทัดเดียว รูปแบบเดิม และยาวใกล้เคียงเดิม · คืนข้อความที่แปลงรหัสอ้างอิงเป็นลิงก์แล้ว หรือ '' */
+  accept(was, now, files, one) {
+    now = thaiDigits(String(now || '')).replace(/\s+$/, ''); if (!now.trim() || /\n|<|\]\(/.test(now)) return '';
+    const lead = t => (t.match(/^\s*(?:[-*]\s|\d+\.\s|\||>)?/) || [''])[0], pipes = t => (t.match(/\|/g) || []).length;
+    now = aliasCites(now, files, !one).replace(/^\s*/, () => (was.match(/^\s*/) || [''])[0]);
+    const a = stripCites(was).length, b = stripCites(now).length;
+    return lead(was) === lead(now) && pipes(was) === pipes(now) && b > a * .5 && b < a * 1.6 && (!citesIn(was).length || citesIn(now).length) ? now : '';
+  }
+};
+
 /* =====================================================================
  * เรียก AI ผ่านเซิร์ฟเวอร์แบบทำต่อได้: คำตอบยาวเขียนต่อเป็นตอน เน็ตหลุดลองใหม่ และประมาณค่าใช้จ่าย
  * ===================================================================== */
@@ -5126,17 +5320,25 @@ const AI = {
   learn(k, v) { if (!(v > 0)) return; this.cal[k] = this.cal[k] * .7 + v * .3; LS.set('nati.aical', this.cal); },
   /** error ที่ลองใหม่ภายหลังได้โดยงานที่ทำแล้วไม่หาย (เน็ตหลุด เซิร์ฟเวอร์หมดเวลา AI คนใช้เยอะ) */
   canResume: e => !e.rpc || ['RETRY', 'BUSY'].includes(e.code) || /หมดเวลา|execution time|timed? ?out|Service (?:invoked|unavailable)|Address unavailable/i.test(e.message || ''),
+  /** Code.gs รุ่นที่อ่านหลายตอนพร้อมกัน อ่านข้อความเต็ม และแก้บรรทัดที่เลขไม่ตรงได้ */
+  v210: () => gsNew('2.10.0', S.meta && S.meta.appVersion),
+  /** ไฟล์รวมกันไม่ยาว: เรียบเรียงจากข้อความเต็มในครั้งเดียว ไม่ผ่านบันทึกสกัด (แม่นกว่า และถูกกว่าเพราะไม่ต้องเขียนบันทึก) */
+  direct(plans) { return this.v210() && plans.reduce((n, p) => n + p.parts.reduce((a, x) => a + (x.chars || 0), 0), 0) <= NOTES_OVER; },
+  /** ทำพร้อมกันกี่ตอน · hot = เวลาล่าสุดที่ API บอกว่าคนใช้เยอะ */
+  hot: 0,
+  lanes() { return !this.v210() ? 1 : Date.now() - this.hot < 90000 ? 1 : 3; },
   async call(action, args, say) {
-    let bad = 0, busy = 0;
+    let bad = 0, busy = 0, first = null;
     for (;;) {
       try {
         const r = await Backend.call(action, args);
         bad = busy = 0;
-        if (r && r.usage) Object.keys(this.use).forEach(k => { this.use[k] += Number(r.usage[k]) || 0; });
-        if (!r || !r.more) return r;
+        if (r && r.usage) { Object.keys(this.use).forEach(k => { this.use[k] += Number(r.usage[k]) || 0; }); first = first || r.usage; }
+        if (!r || !r.more) { if (r && first) r.first = first; return r; }
         if (say) say(`คำตอบยาว กำลังเขียนส่วนที่เหลือต่อ (${Number(r.chars || 0).toLocaleString()} ตัวอักษรแล้ว)`);
       } catch (e) {
         if (!this.canResume(e)) throw e;
+        if (e.code === 'RETRY') this.hot = Date.now();
         const wait = e.code === 'BUSY' ? (busy++ < 40 ? 10 : 0) : [4, 12, 30][bad++];
         if (!wait || (navigator.onLine === false && e.code !== 'BUSY')) { e.resume = true; throw e; }
         if (say) say(e.code === 'BUSY' ? 'เซิร์ฟเวอร์ยังทำขั้นนี้อยู่ กำลังรอผล' : `ขาดการเชื่อมต่อ ลองใหม่ใน ${wait} วินาที`);
@@ -5146,26 +5348,29 @@ const AI = {
   },
   /** ประมาณค่าใช้จ่ายจากแผนอ่านไฟล์ · kind: digest = เรียบเรียง 3 ส่วน, compose = ครั้งเดียว */
   estimate(plans, kind, useNotes, fresh) {
-    const E = { old: 0, files: 0, reread: 0, parts: 0, scan: 0, usd: 0, bad: 0 }, T = this.cal.t, u = { in: 0, out: 0, cw: 0, cr: 0 }; let notes = 0;
+    const E = { old: 0, files: 0, reread: 0, parts: 0, scan: 0, usd: 0, bad: 0, full: 0 }, T = this.cal.t, u = { in: 0, out: 0, cw: 0, cr: 0 }, full = kind === 'digest' ? this.direct(plans) : !useNotes; let notes = 0, whole = 0;
     plans.forEach(p => {
       E.files++; if (!p.parts.length) { E.bad++; return; }
-      if (p.parts.some(x => x.done && x.old)) E.old++;
-      const need = p.parts.filter(x => (!x.done || (fresh && x.old)) && (kind === 'digest' || useNotes || x.mode === 'pdf'));
+      if (p.parts.some(x => x.done && x.old && !(full && x.mode === 'text'))) E.old++;
+      const need = p.parts.filter(x => (!x.done || (fresh && x.old)) && (!full || x.mode === 'pdf'));
+      if (full) E.full++;
       if (need.length) E.reread++;
       p.parts.forEach(x => {
         const src = x.mode === 'pdf' ? (x.pages && x.pages.length || 30) * this.cal.s : x.chars * T;
         if (need.includes(x)) { E.parts++; if (x.mode === 'pdf') E.scan += x.pages && x.pages.length || 0; const o = Math.min(24000, 900 + src * .3); u.in += src + 900; u.out += o; notes += o * .75; }
-        else notes += kind === 'compose' && !useNotes && x.mode === 'text' ? src : x.noteChars * T;
+        else if (full && x.mode === 'text') whole += src;
+        else notes += x.noteChars * T;
       });
     });
-    if (kind === 'digest') { u.cw += notes; u.cr += notes * 2; u.in += 7000; u.out += Math.min(64000, 15000 + notes * .9); } else { u.in += notes + 1200; u.out += Math.min(30000, 4000 + notes * .4); }
+    const docs = notes + whole, fix = this.v210() ? 1 : 0; // fix = รอบตรวจแก้บรรทัดที่เลขไม่ตรงต้นฉบับ
+    if (kind === 'digest') { u.cw += docs; u.cr += docs * 2; u.in += 7000 + fix * 12000; u.out += Math.min(64000, 15000 + notes * .9 + whole * .25) + fix * 2500; } else { if (fix) u.cw += docs; else u.in += docs; u.in += 1200 + fix * 8000; u.out += Math.min(30000, 4000 + notes * .4 + whole * .4) + fix * 2000; }
     E.usd = this.cost(u); return E;
   },
   /** แสดงจำนวนไฟล์ที่ต้องอ่านใหม่และค่าใช้จ่ายโดยประมาณ แล้วให้ยืนยันก่อนเริ่ม · r.ef = ประมาณการเมื่อเลือกอ่านไฟล์เก่าใหม่ (ผลเลือกอยู่ใน AI.fresh) */
   fresh: false,
   confirm(rows, note) {
-    const K = ['files', 'reread', 'parts', 'scan', 'usd', 'bad', 'old'], sum = k => rows.reduce((a, r) => { const e = r[k] || r.e; K.forEach(x => { a[x] += e[x]; }); return a; }, Object.fromEntries(K.map(x => [x, 0])));
-    const T = sum('e'), F = sum('ef'), read = t => t.reread ? `${t.reread} ไฟล์ (${t.parts} ตอน${t.scan ? ` · สแกน ${t.scan} หน้า` : ''})` : 'ไม่มี ใช้บันทึกที่อ่านไว้แล้ว', cost = t => `${usd(t.usd * .6)}–${usd(t.usd * 1.5)}`;
+    const K = ['files', 'reread', 'parts', 'scan', 'usd', 'bad', 'old', 'full'], sum = k => rows.reduce((a, r) => { const e = r[k] || r.e; K.forEach(x => { a[x] += e[x]; }); return a; }, Object.fromEntries(K.map(x => [x, 0])));
+    const T = sum('e'), F = sum('ef'), read = t => t.reread ? `${t.reread} ไฟล์ (${t.parts} ตอน${t.scan ? ` · สแกน ${t.scan} หน้า` : ''})` : t.full && t.full === t.files ? 'ไม่ต้องทำบันทึกก่อน อ่านข้อความเต็มตอนเรียบเรียง' : 'ไม่มี ใช้บันทึกที่อ่านไว้แล้ว', cost = t => `${usd(t.usd * .6)}–${usd(t.usd * 1.5)}`;
     this.fresh = false;
     return new Promise(res => {
       openModal(`<div class="dlg-icon">${ic('sparkles')}</div><h3>ก่อนเริ่มสรุปด้วย AI</h3>
@@ -8541,48 +8746,66 @@ async function digestAI(s, files, base, prog) {
   const md = `# สรุปเนื้อหา ${s.name}\n\n> AI อ่านครบ ${files.length - fail.length} ไฟล์${fail.length ? ` · อีก ${fail.length} ไฟล์ใช้แบบสกัดอัตโนมัติ (${fail.map(f => mdSafe(f.title || f.fileName)).join(', ')})` : ''}${cut.length ? ` · ${[...new Set(cut)].map(f => mdSafe(f.title || f.fileName)).join(', ')} ยาวมาก ช่วงท้ายอาจไม่ครบ` : ''} · ตรวจเลขมาตราและฎีกากับต้นฉบับก่อนใช้ตอบข้อสอบ\n\n${orderSections(out.map(x => x.content).join('\n\n'))}\n\n## ${DG_H.src}\n\n${files.map(f => `- ${KINDS[kindOf(f)].t}: ${f.lectureNo ? 'ครั้งที่ ' + f.lectureNo + ' · ' : ''}${mdSafe(f.title || f.fileName)}`).join('\n')}\n`;
   return Backend.call('saveSummary', Object.assign({}, base, { content: md, model: out[0].model || 'AI' }));
 }
-/** ให้ AI อ่านทุกตอนของไฟล์ที่ยังไม่เคยอ่าน (ผลเก็บใน Drive จึงทำต่อจากที่ค้างได้) คืนไฟล์ที่อ่านไม่ได้และเหตุผล */
+/** ให้ AI อ่านทุกตอนของไฟล์ที่ยังไม่เคยอ่าน ทำพร้อมกันหลายตอน (ผลเก็บใน Drive จึงทำต่อจากที่ค้างได้) คืนไฟล์ที่อ่านไม่ได้และเหตุผล */
 async function readWithAI(s, files, plans, need, prog, fresh) {
-  const fail = [], cut = []; let firstErr = null;
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i], p = plans.find(x => x.id === f.id) || { parts: [] }, n = p.parts.length;
-    try {
-      if (!n) throw Object.assign(new Error(p.error || 'อ่านไฟล์นี้ไม่ได้'), { rpc: true });
-      for (let k = 0; k < n; k++) {
-        const part = p.parts[k], where = part.mode === 'pdf' ? (part.pages.length ? ` ภาพสแกนหน้า ${pagesText(packPages(part.pages))}` : ' (ภาพสแกน)') : part.from ? ` หน้า ${part.from}–${part.to}` : '';
-        const say = x => prog(`AI อ่านไฟล์ ${i + 1}/${files.length}${n > 1 ? ` ตอน ${k + 1}/${n}` : ''}: ${f.title || f.fileName}${where}${x ? ' · ' + x : ''}`, (i + k / n) / (files.length + 3));
-        const redo = !!fresh && part.old; if ((part.done && !redo) || !need(part)) continue;
-        say();
-        const base64 = part.mode === 'pdf' && part.pages.length ? await PdfSlice.base64(f.id, part.pages) : '';
-        const before = AI.use.in, r = await AI.call('extractFile', { id: f.id, key: part.key, base64, subjectName: s.name, fresh: redo }, say);
-        if (r.usage) AI.learn(part.mode === 'pdf' ? 's' : 't', (AI.use.in - before) / (part.mode === 'pdf' ? part.pages.length : part.chars));
-        part.done = true;
-        if (r.truncated) cut.push(f);
+  const fail = [], cut = [], jobs = []; let firstErr = null, stop = null, done = 0, next = 0, slice = Promise.resolve();
+  const drop = (f, e) => { if (fail.some(x => x.f === f)) return; firstErr = firstErr || e; fail.push({ f, why: e.message || String(e) }); };
+  files.forEach((f, i) => {
+    const p = plans.find(x => x.id === f.id) || { parts: [] }, n = p.parts.length;
+    if (!n) { drop(f, Object.assign(new Error(p.error || 'อ่านไฟล์นี้ไม่ได้'), { rpc: true })); return; }
+    p.parts.forEach((part, k) => { const redo = !!fresh && part.old; if ((!part.done || redo) && need(part)) jobs.push({ f, i, k, n, part, redo }); });
+  });
+  const one = async ({ f, i, k, n, part, redo }, lanes) => {
+    const where = part.mode === 'pdf' ? (part.pages.length ? ` ภาพสแกนหน้า ${pagesText(packPages(part.pages))}` : ' (ภาพสแกน)') : part.from ? ` หน้า ${part.from}–${part.to}` : '';
+    const say = x => prog(`AI อ่านไฟล์ ${i + 1}/${files.length}${n > 1 ? ` ตอน ${k + 1}/${n}` : ''}: ${f.title || f.fileName}${where}${lanes > 1 ? ` · เสร็จ ${done}/${jobs.length} ตอน ทำพร้อมกัน ${lanes}` : ''}${x ? ' · ' + x : ''}`, done / jobs.length * files.length / (files.length + 3));
+    say();
+    // ตัดหน้าสแกนทีละไฟล์ เพราะต้นฉบับใหญ่และใช้หน่วยความจำมาก
+    const base64 = part.mode === 'pdf' && part.pages.length ? await (slice = slice.catch(() => {}).then(() => PdfSlice.base64(f.id, part.pages))) : '';
+    const r = await AI.call('extractFile', { id: f.id, key: part.key, base64, subjectName: s.name, fresh: redo }, say);
+    if (r.first) AI.learn(part.mode === 'pdf' ? 's' : 't', ((r.first.in || 0) + (r.first.cw || 0) + (r.first.cr || 0)) / (part.mode === 'pdf' ? part.pages.length : part.chars));
+    part.done = true;
+    if (r.truncated) cut.push(f);
+  };
+  const lane = async (no, lanes) => {
+    while (!stop && next < jobs.length && (!no || AI.lanes() > no)) { // API บอกว่าคนใช้เยอะ: เหลือช่องเดียว
+      const j = jobs[next++]; if (fail.some(x => x.f === j.f)) { done++; continue; }
+      try { await one(j, lanes); } catch (e) {
+        // ดาวน์โหลดต้นฉบับมาตัดหน้าไม่ได้เพราะเน็ต = ทำต่อทีหลังได้ อย่าข้ามไฟล์
+        if (!e.rpc && navigator.onLine === false) e.resume = true;
+        if (e.code === 'NO_KEY' || e.resume || accessProblem(e)) { stop = stop || e; return; } // ตอนที่กำลังทำอยู่ในช่องอื่นทำให้จบก่อน ผลจะได้ไม่หาย
+        drop(j.f, e);
       }
-    } catch (e) {
-      if (e.code === 'NO_KEY' || e.resume || accessProblem(e)) throw e;
-      // ดาวน์โหลดต้นฉบับมาตัดหน้าไม่ได้เพราะเน็ต = ทำต่อทีหลังได้ อย่าข้ามไฟล์
-      if (!e.rpc && navigator.onLine === false) { e.resume = true; throw e; }
-      firstErr = firstErr || e; fail.push({ f, why: e.message || String(e) });
-    } finally { PdfSlice.free(); }
-  }
+      done++;
+    }
+  };
+  const lanes = Math.max(1, Math.min(AI.lanes(), jobs.length));
+  try { await Promise.all(Array.from({ length: lanes }, (_, no) => lane(no, lanes))); } finally { PdfSlice.free(); }
+  if (stop) throw stop;
   if (fail.length === files.length) throw firstErr;
   return { fail, cut };
 }
 /** AI อ่านทุกไฟล์แล้วเรียบเรียง 3 ส่วน คืน { md, model, jobs } (เซิร์ฟเวอร์ API 4 ขึ้นไป) */
 async function digestV4(s, files, prog) {
-  const { fail, cut } = await readWithAI(s, files, await AI.call('filePlan', { fileIds: files.map(f => f.id) }), () => true, prog, !!(DG.run && DG.run.fresh));
+  const plans = await AI.call('filePlan', { fileIds: files.map(f => f.id) }), full = AI.direct(plans);
+  const { fail, cut } = await readWithAI(s, files, plans, x => !full || x.mode === 'pdf', prog, !!(DG.run && DG.run.fresh));
   const bad = fail.map(x => x.f), good = files.filter(f => !bad.includes(f)), notes = [], order = good.slice();
   for (const t of bad.length ? await digestTexts(bad, () => {}) : []) {
     if (t.text.length < 80) continue;
     notes.push({ title: t.title, text: (await Digest.local([t], s)).md.replace(CITE_RE(), (m, l, id, pg) => pg ? `[หน้า ${pg}]` : '') });
     order.push(bad.find(f => f.id === t.id));
   }
-  const qs = Blueprint.questionsOf(s.id), args = { subjectName: s.name, v: 4, fileIds: good.map(f => f.id), notes, topics: topicsOf(s).map(t => t.name + (t.sec ? ` (ม.${t.sec})` : '')), exam: qs.length ? `วิชานี้ออก${qList(qs)} จากทั้งหมด ${EXAM_QUESTIONS} ข้อของ${(LEG[s.leg] || {}).name || ''}` : '', rank: '' };
+  const qs = Blueprint.questionsOf(s.id), args = { subjectName: s.name, v: 4, fileIds: good.map(f => f.id), notes, topics: topicsOf(s).map(t => t.name + (t.sec ? ` (ม.${t.sec})` : '')), exam: qs.length ? `วิชานี้ออก${qList(qs)} จากทั้งหมด ${EXAM_QUESTIONS} ข้อของ${(LEG[s.leg] || {}).name || ''}` : '', rank: '', full, index: AI.v210() ? await numIndex(good) : '' };
   const out = [], STEP = [['law', 'แนวโน้มออกสอบและหลักกฎหมาย'], ['cases', 'มาตรา ฎีกา และระยะเวลา'], ['exam', 'สิ่งที่ต้องจำ จุดหลอก และแนวข้อสอบ']];
-  for (let i = 0; i < STEP.length; i++) {
+  const step = async i => {
     const say = x => prog('AI เรียบเรียง' + STEP[i][1] + (x ? ' · ' + x : ''), (files.length + i) / (files.length + 3)); say();
-    out.push(await AI.call('digest', Object.assign({ part: STEP[i][0] }, args), say));
+    out[i] = await AI.call('digest', Object.assign({ part: STEP[i][0] }, args), say);
+  };
+  for (let i = 0; i < STEP.length; i++) {
+    if (i && AI.lanes() > 1) { // สองส่วนหลังไม่ต้องรอกัน และใช้เอกสารที่ API จำไว้แล้วจากส่วนแรก
+      const got = await Promise.allSettled([step(1), step(2)]), no = got.find(x => x.status === 'rejected');
+      if (no) throw no.reason; break; // ส่วนที่เสร็จแล้วเก็บไว้ในเซิร์ฟเวอร์ ทำต่อได้โดยไม่จ่ายซ้ำ
+    }
+    await step(i);
     if (!i) args.rank = (out[0].content.split(/^(?=##\s)/m).find(x => /^##\s/.test(x) && dgKey(x.split('\n')[0].replace(/^##\s*/, '')) === 'rank') || '').split('\n').filter(l => /^\s*\|/.test(l)).join('\n'); // ให้ส่วนที่เหลือเรียงความสำคัญตรงกัน
   }
   const lost = bad.filter(f => !order.includes(f)), why = f => mdSafe(f.title || f.fileName) + ' (' + mdSafe(fail.find(x => x.f === f).why) + ')';
@@ -8594,23 +8817,23 @@ async function digestV4(s, files, prog) {
 /** บันทึกฉบับที่ระบบเพิ่งเขียน: วิชาที่มีสรุปอยู่แล้วจะอัปเดตฉบับเดิม โดยรวมกับส่วนที่ผู้ใช้แก้ */
 async function commitDigest(prev, base, files, r) {
   dgProgress('ตรวจเลขมาตราและฎีกากับต้นฉบับ', .97);
-  const first = await Verify.run(r.md, files, { fill: true }), md = first.md;
+  const first = await Repair.run(r.md, files, r.model === LOCAL_V ? null : base.subjectName, x => dgProgress(x, .97)), md = first.md;
   if (!prev || !editable()) {
     if (!DG.newIds[base.subjectId]) { DG.newIds[base.subjectId] = uid('s'); saveRun(); }
     const res = await AI.call('saveSummary', Object.assign({}, base, { newId: DG.newIds[base.subjectId], content: md, model: r.model, verify: Verify.pack(first.v), jobs: r.jobs }));
     delete DG.newIds[base.subjectId];
     applySummary(res.summary); if (prev) await carryStudy(prev, res.summary);
-    return { sum: res.summary, note: '' };
+    return { sum: res.summary, note: first.note };
   }
   if (Drafts.d[prev.id]) await Drafts.flush();
   for (let n = 0; ; n++) {
     const cur = await AI.call('getSummary', { id: prev.id });
-    let content = md, kind = 'ai', ai = '', note = '', v = first.v;
+    let content = md, kind = 'ai', ai = '', note = first.note, v = first.v;
     if (Number(cur.edited)) {
       const b = await AI.call('getVersion', { summaryId: prev.id, lastAi: true }), m = mergeSecs(b ? b.content : '', cur.content, md);
       if (m.kept.length || m.cut.length) {
         content = m.md; kind = 'merge'; ai = md; v = (await Verify.run(content, files)).v;
-        note = [m.kept.length && `เก็บส่วนที่คุณแก้ ${m.kept.length} หัวข้อ: ${m.kept.join(', ')}`, m.clash.length && `ระบบมีข้อความใหม่ในหัวข้อที่คุณแก้ (${m.clash.join(', ')}) ดูได้ในประวัติฉบับ`, m.cut.length && `ไม่นำหัวข้อที่คุณลบกลับมา ${m.cut.length} หัวข้อ`].filter(Boolean).join(' · ');
+        note = [first.note, m.kept.length && `เก็บส่วนที่คุณแก้ ${m.kept.length} หัวข้อ: ${m.kept.join(', ')}`, m.clash.length && `ระบบมีข้อความใหม่ในหัวข้อที่คุณแก้ (${m.clash.join(', ')}) ดูได้ในประวัติฉบับ`, m.cut.length && `ไม่นำหัวข้อที่คุณลบกลับมา ${m.cut.length} หัวข้อ`].filter(Boolean).join(' · ');
       }
     }
     if (cur.content === content && String(cur.fileIds) === base.fileIds.join(',')) { applySummary(cur); return { sum: cur, note }; } // บันทึกถึงแล้วแต่คำตอบหายกลางทาง หรือไม่มีอะไรเปลี่ยน
@@ -8629,11 +8852,11 @@ async function composeV4(s, files, base, prog, confirm) {
   AI.use = { in: 0, out: 0, cw: 0, cr: 0 };
   const { fail } = await readWithAI(s, files, plans, x => long || x.mode === 'pdf', prog), good = files.filter(f => !fail.some(x => x.f === f));
   const say = x => prog('AI กำลังเรียบเรียง' + (x ? ' · ' + x : ''), .85); say();
-  const r = await AI.call('compose', Object.assign({}, base, { fileIds: good.map(f => f.id), notes: long, v: 4 }), say);
+  const r = await AI.call('compose', Object.assign({}, base, { fileIds: good.map(f => f.id), notes: long, index: AI.v210() ? await numIndex(good) : '', v: 4 }), say);
   let md = rankNote(aliasCites(thaiDigits(r.content), good));
   if (fail.length) md += `\n\n> ⚠️ ไม่มีในสรุปนี้: ${fail.map(x => mdSafe(x.f.title || x.f.fileName) + ' (' + mdSafe(x.why) + ')').join(', ')}\n`;
   prog('ตรวจเลขมาตราและฎีกากับต้นฉบับ', .96);
-  const c = await Verify.run(md, good, { fill: true }), nos = good.map(f => Number(f.lectureNo)).filter(Boolean);
+  const c = await Repair.run(md, good, s.name, x => prog(x, .96)), nos = good.map(f => Number(f.lectureNo)).filter(Boolean);
   SM.newId = SM.newId || uid('s');
   const res = await AI.call('saveSummary', Object.assign({}, base, { newId: SM.newId, fileIds: good.map(f => f.id), title: s.name + (nos.length ? ' ครั้งที่ ' + nos.join(', ') : ''), content: c.md, model: r.model, verify: Verify.pack(c.v), jobs: [r.job] }));
   SM.newId = ''; return res;
@@ -15302,7 +15525,7 @@ const CM = {
   }
 };
 /** เซิร์ฟเวอร์เป็นรุ่นนี้ขึ้นไปไหม (รุ่นเก่ากว่า 2.8.0 ไม่ได้บอกรุ่นมากับ acctTouch) */
-const GS_WANT = '2.9.1'; // รุ่นของ Code.gs ที่มากับหน้าเว็บนี้
+const GS_WANT = '2.10.0'; // รุ่นของ Code.gs ที่มากับหน้าเว็บนี้
 const gsNew = (v, app = CM.app) => { const a = String(app || '').split('.').map(Number), b = v.split('.').map(Number); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; return true; };
 /** สถานะของผู้ใช้: ใช้งานอยู่ตอนนี้ หรือใช้ล่าสุดเมื่อไร */
 const presence = (on, last) => on ? '<em class="ch-on">ใช้งานอยู่</em>' : last ? `<span class="ch-off" title="${fmtTime(last)}">ใช้ล่าสุด ${ago(last)}</span>` : '';
@@ -15413,7 +15636,7 @@ VIEWS.whatsnew = () => {
   const up = WhatsNew.ready(), gs = isAdmin() && CM.on() && CM.cfg && !gsNew(GS_WANT) ? CM.app || 'เก่า' : '';
   return `<div class="page-head"><div class="ph-main"><h1>มีอะไรใหม่</h1><p class="sub-title">เวอร์ชัน ${esc(verOf(CLIENT_VERSION))}</p></div></div>
     ${up ? `<div class="notice gold">${ic('refresh')}<div class="n-body"><b>${up === verOf(CLIENT_VERSION) ? 'มีการแก้ไขเพิ่มในเวอร์ชันนี้' : `เวอร์ชัน ${esc(up)} พร้อมใช้แล้ว`}</b><br>เครื่องของผู้ใช้คนอื่นจะเปลี่ยนให้เองเมื่อไม่มีงานค้าง</div><button class="btn primary" data-act="upd-now">อัปเดตเลย</button></div>` : ''}
-    ${gs ? `<div class="notice gold">${ic('info')}<div class="n-body"><b>Code.gs ในชีตยังเป็นรุ่น ${esc(gs)}</b><br>ต้องวางรุ่น ${GS_WANT} แล้ว deploy ใหม่ ${gsNew('2.8.0', gs) ? 'AI จึงจะบอกได้ว่าหักคะแนนคำตอบจุดละเท่าไรและควรแก้อย่างไร' : 'รายชื่อคนที่เห็นประกาศ สถานะเรียลไทม์ และการเผยแพร่ข้อสอบเก่าจึงจะทำงาน'}</div><button class="btn" data-ad="gd" data-a="update">ดูวิธี</button></div>` : ''}
+    ${gs ? `<div class="notice gold">${ic('info')}<div class="n-body"><b>Code.gs ในชีตยังเป็นรุ่น ${esc(gs)}</b><br>ต้องวางรุ่น ${GS_WANT} แล้ว deploy ใหม่ ${gsNew('2.9.0', gs) ? 'สรุปด้วย AI จะอ่านพร้อมกันหลายตอน และแก้เลขมาตรา ฎีกา และหน้าที่ไม่ตรงกับไฟล์ก่อนบันทึก' : gsNew('2.8.0', gs) ? 'AI จึงจะบอกได้ว่าหักคะแนนคำตอบจุดละเท่าไรและควรแก้อย่างไร' : 'รายชื่อคนที่เห็นประกาศ สถานะเรียลไทม์ และการเผยแพร่ข้อสอบเก่าจึงจะทำงาน'}</div><button class="btn" data-ad="gd" data-a="update">ดูวิธี</button></div>` : ''}
     ${RELEASES.map(([v, l], i) => i ? `<details class="card mt wn"><summary><b>${v}</b><span class="muted small ellipsis">${l.filter(x => !x[4] || isAdmin()).map(x => x[1]).join(' · ')}</span>${ic('chevronDown')}</summary><ul>${WhatsNew.list(l)}</ul></details>` : `<section class="card mt wn"><h2>${v}</h2><ul>${WhatsNew.list(l)}</ul></section>`).join('')}`;
 };
 VIEWS.account = () => {
@@ -15523,7 +15746,7 @@ const Admin = {
   goneList(l) {
     return l.length ? `<div class="card flush ad-u ad-g">${l.map(u => `<div>${avatar(u.name)}<span class="ad-n"><b>${esc(u.name)}</b><small>@${esc(u.login)} · สมัคร ${fmtTime(u.createdAt)}</small></span><span class="ad-t"><b title="${fmtTime(u.closedAt)}">${u.by === 'admin' ? 'ผู้ดูแลลบ' : 'ลบเอง'} ${ago(u.closedAt)}</b><small>${u.lastSeen ? 'ใช้ล่าสุด ' + ago(u.lastSeen) : ''}</small></span></div>`).join('')}</div>` : `<div class="card">${emptyBox('users', 'ยังไม่มีใครลบบัญชี (เริ่มจดตั้งแต่ Code.gs 2.8.0)')}</div>`;
   },
-  oldGs() { const v = this.d && this.d.config.app; return gsNew(GS_WANT, v || '0') ? '' : `<div class="notice gold">${ic('info')}<div class="n-body"><b>โค้ดในชีตเป็นรุ่นเก่า${v ? ` (${esc(v)})` : ''}</b> อัปเดตเป็น ${GS_WANT} แล้ว${gsNew('2.8.0', v || '0') ? ' AI จะบอกได้ว่าหักคะแนนคำตอบจุดละเท่าไรและควรแก้อย่างไร' : 'จะเห็นว่าใครเปิดดูประกาศแล้ว ใครใช้งานอยู่ ใครลบบัญชี และ AI จะอ่านกำหนดการในประกาศได้แม่นขึ้น'} <button class="link-btn" data-ad="gd" data-a="update" style="text-decoration:underline">ดูวิธีอัปเดต</button></div></div>`; },
+  oldGs() { const v = this.d && this.d.config.app; return gsNew(GS_WANT, v || '0') ? '' : `<div class="notice gold">${ic('info')}<div class="n-body"><b>โค้ดในชีตเป็นรุ่นเก่า${v ? ` (${esc(v)})` : ''}</b> อัปเดตเป็น ${GS_WANT} แล้ว${gsNew('2.9.0', v || '0') ? ' สรุปด้วย AI จะอ่านพร้อมกันหลายตอน และแก้เลขมาตรา ฎีกา และหน้าที่ไม่ตรงกับไฟล์ก่อนบันทึก' : gsNew('2.8.0', v || '0') ? ' AI จะบอกได้ว่าหักคะแนนคำตอบจุดละเท่าไรและควรแก้อย่างไร' : 'จะเห็นว่าใครเปิดดูประกาศแล้ว ใครใช้งานอยู่ ใครลบบัญชี และ AI จะอ่านกำหนดการในประกาศได้แม่นขึ้น'} <button class="link-btn" data-ad="gd" data-a="update" style="text-decoration:underline">ดูวิธีอัปเดต</button></div></div>`; },
   user(uid) {
     const u = this.d.users.find(x => x.uid === uid); if (!u) return; const off = u.status === 'suspended', row = (a, i, t, s, cls) => `<button type="button" class="m-item ${cls || ''}" data-ad="${a}" data-a="${uid}"><span class="ic-box">${ic(i)}</span><span>${t}<small>${s}</small></span></button>`;
     openModal(`<div class="ad-m">${avatar(u.name, 'lg', u.photo)}<div><h3>${esc(u.name)}</h3><p class="muted">@${esc(u.login)} ${off ? '<span class="badge err">ระงับอยู่</span>' : ''}</p></div></div>
