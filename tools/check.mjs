@@ -17,6 +17,18 @@ scripts.forEach((m, i) => test(`ไวยากรณ์ index.html สคริ
 for (const f of ['sw.js', 'config.js', 'apps-script/Code.gs']) test('ไวยากรณ์ ' + f, () => { new vm.Script(read(f), { filename: f }); });
 test('manifest.webmanifest', () => { JSON.parse(read('manifest.webmanifest')); });
 
+// สไตล์ที่พิมพ์ตกหล่น เบราว์เซอร์ข้ามไปเงียบ ๆ ไม่ฟ้อง: ทุกบรรทัดในวงเล็บปีกกาต้องเป็น "ชื่อ:ค่า" และวงเล็บต้องครบคู่
+test('ไวยากรณ์ CSS', () => {
+  const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""').replace(/url\([^)]*\)/g, 'url()');
+  const open = css.split('{').length, close = css.split('}').length; if (open !== close) return `วงเล็บปีกกาไม่ครบคู่ (เปิด ${open - 1} ปิด ${close - 1})`;
+  return [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)].flatMap(m => m[2].split(';').map(x => x.trim()).filter(x => x && !/^[-\w]+\s*:\s*\S/.test(x)).map(x => `${m[1].trim().slice(-50)} { ${x.slice(0, 60)} }`)).slice(0, 5).join(' · ');
+});
+test('คีย์ลัดกับแป้นไทย', () => {
+  const keyOf = vm.runInNewContext(pick(html, /^(const KEY_SIGN = [\s\S]*?^function keyOf\(e\) \{[\s\S]*?^\})$/m, 'keyOf') + '\nkeyOf;');
+  const want = [['ย', 'KeyP', 0, 'p'], ['P', 'KeyP', 1, 'p'], ['z', 'KeyW', 0, 'z'], ['/', 'Digit2', 0, '2'], ['-', 'Digit3', 0, '3'], ['ๅ', 'Digit1', 0, '1'], ['ฝ', 'Slash', 0, '/'], ['ฦ', 'Slash', 1, '?'], ['/', 'Slash', 0, '/'], ['บ', 'BracketLeft', 0, '['], ['Enter', 'Enter', 0, 'enter'], [' ', 'Space', 0, ' ']];
+  return want.map(([key, code, s, w]) => { const g = keyOf({ key, code, shiftKey: !!s }); return g === w ? '' : `${key} (${code}) ได้ ${g} ต้องได้ ${w}`; }).filter(Boolean).join(' · ');
+});
+
 // 2. เลขเวอร์ชันต้องตรงกัน
 test('STATIC_VERSION ตรงกับรายการแรกของ RELEASES', () => { const a = pick(html, /^const STATIC_VERSION = '([^']+)'/m, 'STATIC_VERSION'), b = pick(html, /^const RELEASES = \[\s*\['([^']+)'/m, 'RELEASES'); return a === b ? '' : `${a} กับ ${b}`; });
 test('GS_WANT ตรงกับ APP_VERSION ของ Code.gs', () => { const a = pick(html, /^const GS_WANT = '([^']+)'/m, 'GS_WANT'), b = pick(gs, /^const APP_VERSION = '([^']+)'/m, 'APP_VERSION'); return a === b ? '' : `${a} กับ ${b}`; });
